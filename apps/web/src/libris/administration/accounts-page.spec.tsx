@@ -175,6 +175,95 @@ it('explains a refused change with its translated reason', async () => {
     );
 });
 
+it('shows the Active status in the accent colour', async () => {
+    signedInAdministrator();
+
+    renderPage();
+
+    const row = (await screen.findByText('camille')).closest('tr')!;
+
+    expect(within(row).getByText('Active')).toHaveClass('tag--accent');
+});
+
+it('keeps the Deactivated status neutral', async () => {
+    signedInAdministrator();
+
+    renderPage();
+
+    const row = (await screen.findByText('robin')).closest('tr')!;
+
+    expect(within(row).getByText('Deactivated')).not.toHaveClass('tag--accent');
+});
+
+it('offers deletion only for a deactivated account', async () => {
+    signedInAdministrator();
+
+    renderPage();
+
+    expect(await screen.findByRole('button', { name: 'Delete · robin' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete · camille' })).not.toBeInTheDocument();
+});
+
+it('deletes a deactivated account after confirmation', async () => {
+    const api = signedInAdministrator().on('DELETE /users/robin', () => ({ status: 204 }));
+
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete · robin' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete robin?' });
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+    expect(await screen.findByText('Account robin deleted.')).toBeInTheDocument();
+    expect(screen.queryByRole('cell', { name: 'robin' })).not.toBeInTheDocument();
+    expect(api.calls.map((call) => call.route)).toContain('DELETE /users/robin');
+});
+
+it('warns that an Owner loses their reading statuses and notes', async () => {
+    signedInAdministrator();
+
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete · robin' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Delete robin?' });
+
+    expect(
+        within(dialog).getByText('Their reading statuses and private notes are deleted too.'),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText('This cannot be undone.')).toBeInTheDocument();
+});
+
+it('changes nothing when deletion is cancelled', async () => {
+    const api = signedInAdministrator();
+
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete · robin' }));
+
+    await userEvent.click(
+        within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }),
+    );
+
+    expect(api.calls.map((call) => call.route)).not.toContain('DELETE /users/robin');
+    expect(screen.getByText('robin')).toBeInTheDocument();
+});
+
+it('explains a refused deletion of a still active account', async () => {
+    signedInAdministrator().on('DELETE /users/robin', () => ({
+        status: 409,
+        body: { code: 'conflict', reason: 'still-active', message: 'Active' },
+    }));
+
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete · robin' }));
+
+    await userEvent.click(
+        within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }),
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Deactivate this account before deleting it.',
+    );
+});
+
 it('offers the application data reset in its own panel', async () => {
     signedInAdministrator();
 

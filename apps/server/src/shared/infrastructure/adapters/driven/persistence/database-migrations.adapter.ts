@@ -18,6 +18,7 @@ import { KeptCoversMigration } from './migrations/015-kept-covers.js';
 import { BookcaseSizesMigration } from './migrations/016-bookcase-sizes.js';
 import { CollectionStatusesMigration } from './migrations/017-collection-statuses.js';
 import { CollectionLastVolumesMigration } from './migrations/018-collection-last-volumes.js';
+import { AccountDeletionMigration } from './migrations/019-account-deletion.js';
 
 export class DatabaseMigrations implements MigrationProvider {
     constructor(private readonly ids: IdGenerator) {}
@@ -46,6 +47,7 @@ export class DatabaseMigrations implements MigrationProvider {
             '016-bookcase-sizes': this.migration(new BookcaseSizesMigration()),
             '017-collection-statuses': this.migration(new CollectionStatusesMigration()),
             '018-collection-last-volumes': this.migration(new CollectionLastVolumesMigration()),
+            '019-account-deletion': this.migration(new AccountDeletionMigration()),
         };
     }
 

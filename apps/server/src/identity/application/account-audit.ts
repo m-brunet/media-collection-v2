@@ -5,6 +5,7 @@ export const AccountAudit = {
     passwordReset: 'account.password-reset',
     deactivated: 'account.deactivated',
     reactivated: 'account.reactivated',
+    deleted: 'account.deleted',
     renamed: 'account.renamed',
     passwordChanged: 'account.password-changed',
     languageChanged: 'account.language-changed',

@@ -424,6 +424,11 @@
     font-size: var(--text-sm);
 }
 
+.tag--accent {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+}
+
 .state {
     display: flex;
     flex-direction: column;

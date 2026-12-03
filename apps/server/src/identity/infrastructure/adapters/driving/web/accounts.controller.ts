@@ -1,7 +1,8 @@
-import { Body, Controller, Get, HttpCode, Inject, Param, Post, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Req } from '@nestjs/common';
 import { z } from 'zod';
 import type { CreateUserUseCase } from '../../../../application/ports/driving/create-user-use-case.interface.js';
 import type { DeactivateAccountUseCase } from '../../../../application/ports/driving/deactivate-account-use-case.interface.js';
+import type { DeleteAccountUseCase } from '../../../../application/ports/driving/delete-account-use-case.interface.js';
 import type { ListUsersUseCase } from '../../../../application/ports/driving/list-users-use-case.interface.js';
 import type { ReactivateAccountUseCase } from '../../../../application/ports/driving/reactivate-account-use-case.interface.js';
 import type { ResetPasswordUseCase } from '../../../../application/ports/driving/reset-password-use-case.interface.js';
@@ -30,6 +31,7 @@ export class AccountsController {
         private readonly deactivateAccount: DeactivateAccountUseCase,
         @Inject('IDENTITY_REACTIVATE_ACCOUNT')
         private readonly reactivateAccount: ReactivateAccountUseCase,
+        @Inject('IDENTITY_DELETE_ACCOUNT') private readonly deleteAccount: DeleteAccountUseCase,
     ) {}
 
     @Get()
@@ -76,6 +78,16 @@ export class AccountsController {
         @Req() request: AuthenticatedRequest,
     ): Promise<AccountSummaryDto> {
         return this.dto(await this.reactivateAccount.execute(request.actor, id));
+    }
+
+    @Delete(':id')
+    @HttpCode(204)
+    @Access('admin')
+    async remove(
+        @Param('id', { schema: idSchema }) id: string,
+        @Req() request: AuthenticatedRequest,
+    ): Promise<void> {
+        await this.deleteAccount.execute(request.actor, id);
     }
 
     private dto(account: AccountSummary): AccountSummaryDto {
