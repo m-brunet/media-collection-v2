@@ -7,6 +7,13 @@ export interface LoanBookView {
     isbn: string | null;
     hasCover: boolean;
     updatedAt: string;
+    collection: LoanCollectionView | null;
+}
+
+export interface LoanCollectionView {
+    name: string;
+    volumeFrom: number;
+    volumeTo: number;
 }
 
 export interface ActiveLoanView {

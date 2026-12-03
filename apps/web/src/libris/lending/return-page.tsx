@@ -8,7 +8,11 @@ import { Button } from '../../shared/ui/button';
 import { PageHeader, Panel } from '../../shared/ui/layout';
 import { Notice } from '../../shared/ui/notice';
 import { EmptyState, LoadingState } from '../../shared/ui/states';
+import { BookFormat } from '../../shared/book-form/book-format.util';
+import { BookCover } from '../books/book-cover';
+import { CollectionFormat } from '../collections/collection-format.util';
 import { LoanLinks } from './loan-links.util';
+import { LoanOutPill } from './loan-out-pill';
 
 export function ReturnPage() {
     const { t, dates } = useI18n();
@@ -20,6 +24,7 @@ export function ReturnPage() {
     const [checked, setChecked] = useState<Set<string>>(new Set(startLoan ? [startLoan] : []));
     const [failure, setFailure] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    const [now] = useState(() => new Date());
     const load = useCallback(
         () =>
             api
@@ -151,29 +156,61 @@ export function ReturnPage() {
                         <ul className="lend-list" aria-label={t('return.select')}>
                             {group.loans.map((loan) => {
                                 const selected = checked.has(loan.loanId);
-                                const state = [
+                                const { book } = loan;
+                                const volumes = book.collection
+                                    ? CollectionFormat.volumes(
+                                          book.collection.volumeFrom,
+                                          book.collection.volumeTo,
+                                      )
+                                    : null;
+                                const details = [
+                                    book.collection && volumes
+                                        ? t('books.collection', {
+                                              name: book.collection.name,
+                                              volumes: t(volumes.key, volumes.values),
+                                          })
+                                        : book.authors.join(', '),
                                     loan.loanId === startLoan ? t('return.starting') : null,
-                                    t('loans.lentOn', { date: dates.date(loan.lentAt) }),
-                                    selected ? t('return.selectedState') : t('return.staysLent'),
+                                    selected ? t('return.selectedState') : null,
                                 ]
                                     .filter(Boolean)
                                     .join(' · ');
 
                                 return (
-                                    <li key={loan.loanId} className="lend-row">
-                                        <label className="checkbox return-row">
+                                    <li key={loan.loanId} className="lend-row return-row">
+                                        <label className="checkbox return-row__choice">
                                             <input
                                                 type="checkbox"
                                                 checked={selected}
                                                 onChange={() => toggle(loan.loanId)}
                                             />
+                                            <span aria-hidden="true" className="return-row__cover">
+                                                <BookCover
+                                                    src={
+                                                        book.hasCover
+                                                            ? BookFormat.cover(
+                                                                  book.id,
+                                                                  book.updatedAt,
+                                                              )
+                                                            : null
+                                                    }
+                                                    title={book.title}
+                                                    size="small"
+                                                />
+                                            </span>
                                             <span className="lend-row__book">
                                                 <span className="lend-row__title">
-                                                    {loan.book.title}
+                                                    {book.title}
                                                 </span>
-                                                <span className="muted">{state}</span>
+                                                {details && (
+                                                    <span className="muted">{details}</span>
+                                                )}
                                             </span>
                                         </label>
+                                        <LoanOutPill lentAt={loan.lentAt} now={now} />
+                                        <span className="return-row__date">
+                                            {t('loans.lentOn', { date: dates.date(loan.lentAt) })}
+                                        </span>
                                     </li>
                                 );
                             })}

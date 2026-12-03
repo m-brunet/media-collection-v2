@@ -724,6 +724,7 @@ export interface LoanBookDto {
     isbn: string | null;
     hasCover: boolean;
     updatedAt: string;
+    collection: { name: string; volumeFrom: number; volumeTo: number } | null;
 }
 
 export interface ActiveLoanDto {

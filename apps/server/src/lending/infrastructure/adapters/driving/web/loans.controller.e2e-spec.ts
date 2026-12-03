@@ -4,6 +4,7 @@ import {
 } from '../../../../../../../../tests/api/fixtures/test-library.js';
 import { LendingArrangement } from '../../../../../../../../tests/api/fixtures/lending-arrangement.js';
 import type {
+    BookDto,
     LendingDto,
     ReceiverLoansDto,
     ReturnDto,
@@ -11,6 +12,7 @@ import type {
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TestApp } from '../../../../../../../../tests/api/setup/test-app.js';
 import { UserFixture } from '../../../../../../../../tests/api/fixtures/user.fixture.js';
+import { BookInputFixture } from '../../../../../../../../tests/api/fixtures/book-input.fixture.js';
 
 let app: TestApp;
 let arrangement: LendingArrangement;
@@ -32,6 +34,30 @@ async function book(title: string, facts: BookFacts = {}) {
     const saved = await app.dependencies.builders.book({ title, ...facts });
 
     return { ...TestLibrary.lendable(saved), updatedAt: saved.snapshot.updatedAt };
+}
+
+let edition = 0;
+
+async function member(name: string, volumeFrom: number, volumeTo = volumeFrom) {
+    const client = await app.authenticatedClient(owner);
+    const response = await client.call<BookDto>(
+        '/books',
+        'POST',
+        BookInputFixture.of({
+            title: name + ' edition ' + ++edition,
+            isbn: null,
+            noIsbn: true,
+            confirmDistinct: true,
+            ownership: 'owned',
+            collection: { collection: { name }, volumeFrom, volumeTo },
+        }),
+    );
+
+    if (response.status !== 201) {
+        throw new Error('Arranging the scenario failed: ' + response.text);
+    }
+
+    return response.body;
 }
 
 async function lend(...args: Parameters<LendingArrangement['lend']>) {
@@ -74,6 +100,7 @@ describe('GET /api/loans', () => {
             {
                 receiver: { id: toSam.receiver.id, name: 'Sam Taylor' },
                 loans: [
+                    expect.objectContaining({ loanId: toSam.loans[0]!.loanId }),
                     {
                         loanId: later.loans[0]!.loanId,
                         lentAt: later.loans[0]!.lentAt,
@@ -86,13 +113,52 @@ describe('GET /api/loans', () => {
                             isbn: '9781635575637',
                             hasCover: false,
                             updatedAt: piranesi.updatedAt,
+                            collection: null,
                         },
                     },
-                    expect.objectContaining({ loanId: toSam.loans[0]!.loanId }),
                 ],
             },
         ]);
     });
+
+    it('gives the collection and volumes of a lent book', async () => {
+        const omnibus = await member('Akira', 2, 3);
+
+        await lend({ name: 'Sam Taylor' }, omnibus);
+        const client = await app.authenticatedClient(guest);
+
+        const response = await client.call<ReceiverLoansDto[]>('/loans');
+
+        expect(response.body[0]!.loans[0]!.book.collection).toEqual({
+            name: 'Akira',
+            volumeFrom: 2,
+            volumeTo: 3,
+        });
+    });
+
+    it('lists the books of a receiver by collection and volume, then the others oldest first', async () => {
+        const recent = await book('Piranesi');
+        const sagaTwo = await member('Saga', 2);
+        const older = await book('Dune');
+        const sagaOne = await member('Saga', 1);
+        const akira = await member('Akira', 1);
+        const toSam = await lend({ name: 'Sam Taylor' }, older);
+
+        await lend({ id: toSam.receiver.id }, sagaOne, sagaTwo);
+        await lend({ id: toSam.receiver.id }, recent, akira);
+        const client = await app.authenticatedClient(guest);
+
+        const response = await client.call<ReceiverLoansDto[]>('/loans');
+
+        expect(response.body[0]!.loans.map((loan) => loan.book.id)).toEqual([
+            akira.id,
+            sagaOne.id,
+            sagaTwo.id,
+            older.id,
+            recent.id,
+        ]);
+    });
+
     it('finds loans by part of the receiver name', async () => {
         await lend({ name: 'Sam Taylor' }, await book('Dune'));
         await lend({ name: 'Morgan' }, await book('Piranesi'));

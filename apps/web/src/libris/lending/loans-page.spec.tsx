@@ -8,8 +8,11 @@ import { LoansPage } from './loans-page';
 
 beforeEach(() => {
     deviceLanguages(['en-GB']);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-03T12:00:00.000Z'));
 });
 afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
 });
@@ -27,8 +30,20 @@ function loan(id: string, title: string, lentAt: string) {
             isbn: null,
             hasCover: false,
             updatedAt: '2026-01-01T00:00:00.000Z',
+            collection: null,
         },
     };
+}
+
+function many(count: number): ReceiverLoansDto[] {
+    return [
+        {
+            receiver: { id: 'r-sam', name: 'Sam Taylor' },
+            loans: Array.from({ length: count }, (_, index) =>
+                loan('book-' + index, 'Book ' + index, '2026-10-25T09:00:00.000Z'),
+            ),
+        },
+    ];
 }
 
 const groups: ReceiverLoansDto[] = [
@@ -53,7 +68,7 @@ function group(name: string) {
     return screen.getByRole('region', { name });
 }
 
-it('shows the lent books grouped by receiver with their lending dates', async () => {
+it('shows the lent books of each receiver as a shelf with how long they have been out', async () => {
     new FakeApi().signedIn(account()).on('GET /loans', () => ({ status: 200, body: groups }));
 
     show();
@@ -61,13 +76,60 @@ it('shows the lent books grouped by receiver with their lending dates', async ()
     const sam = await screen.findByRole('region', { name: 'Sam Taylor' });
 
     expect(screen.getByText('3 books currently lent · 2 receivers')).toBeInTheDocument();
-    expect(sam).toHaveTextContent('2 books currently lent');
+    expect(sam).toHaveTextContent('2 books · oldest lent 25 October 2026');
     expect(within(sam).getByRole('link', { name: 'Piranesi' })).toHaveAttribute(
         'href',
         '/books/piranesi',
     );
-    expect(sam).toHaveTextContent('Lent 30 October 2026');
-    expect(group('Alexandra Montgomery-Worthington')).toHaveTextContent('Lent 22 October 2026');
+    expect(sam).toHaveTextContent('Out 4 weeks');
+    expect(group('Alexandra Montgomery-Worthington')).toHaveTextContent('Out 6 weeks');
+});
+
+it('marks a book out for six months or more', async () => {
+    const long = [
+        {
+            receiver: { id: 'r-sam', name: 'Sam Taylor' },
+            loans: [loan('dune', 'Dune', '2026-06-01T09:00:00.000Z')],
+        },
+    ];
+
+    new FakeApi().signedIn(account()).on('GET /loans', () => ({ status: 200, body: long }));
+
+    show();
+
+    expect(await screen.findByText('Out 6 months')).toHaveClass('loan-out--long');
+});
+
+it('shows five covers then how many more books the receiver holds', async () => {
+    new FakeApi().signedIn(account()).on('GET /loans', () => ({ status: 200, body: many(12) }));
+
+    show();
+
+    const more = await screen.findByRole('link', { name: 'See all 12 books lent to Sam Taylor' });
+
+    expect(more).toHaveAttribute('href', '/loans/return?receiver=r-sam');
+    expect(more).toHaveTextContent('+7 more');
+    expect(within(group('Sam Taylor')).getAllByRole('listitem')).toHaveLength(6);
+});
+
+it('shows five covers without more for a receiver holding five books', async () => {
+    new FakeApi().signedIn(account()).on('GET /loans', () => ({ status: 200, body: many(5) }));
+
+    show();
+
+    await screen.findByRole('region', { name: 'Sam Taylor' });
+    expect(within(group('Sam Taylor')).getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.queryByRole('link', { name: /See all/ })).not.toBeInTheDocument();
+});
+
+it('opens all the returns of a receiver', async () => {
+    new FakeApi().signedIn(account()).on('GET /loans', () => ({ status: 200, body: groups }));
+    show();
+    await screen.findByRole('region', { name: 'Sam Taylor' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Record returns from Sam Taylor' }));
+
+    expect(await screen.findByText('Elsewhere: /loans/return')).toBeInTheDocument();
 });
 
 it('opens the returns of the receiver from a lent book', async () => {
@@ -89,6 +151,7 @@ it('shows a Guest the loans without return actions', async () => {
 
     expect(await screen.findByRole('region', { name: 'Sam Taylor' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Record the return/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Record returns/ })).not.toBeInTheDocument();
 });
 
 it('explains that nothing is lent', async () => {

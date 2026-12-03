@@ -8,13 +8,20 @@ import { ReturnPage } from './return-page';
 
 beforeEach(() => {
     deviceLanguages(['en-GB']);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-03T12:00:00.000Z'));
 });
 afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
 });
 
-function loan(id: string, title: string) {
+function loan(
+    id: string,
+    title: string,
+    collection: { name: string; volumeFrom: number; volumeTo: number } | null = null,
+) {
     return {
         loanId: 'loan-' + id,
         lentAt: '2026-10-25T09:00:00.000Z',
@@ -27,6 +34,7 @@ function loan(id: string, title: string) {
             isbn: null,
             hasCover: false,
             updatedAt: '2026-01-01T00:00:00.000Z',
+            collection,
         },
     };
 }
@@ -69,9 +77,24 @@ it('offers every book lent to the receiver with the starting book preselected', 
     expect(screen.getByRole('checkbox', { name: /^Dune/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /^Piranesi/ })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: /^Dune/ })).toHaveAccessibleName(
-        /Starting book · Lent 25 October 2026 · Selected to return/,
+        /Starting book · Selected to return/,
     );
     expect(screen.getByText('1 of 3 books')).toBeInTheDocument();
+});
+
+it('shows each book with its collection volume, how long it has been out and its lending date', async () => {
+    new FakeApi().signedIn(account()).on('GET /loans', () => ({
+        status: 200,
+        body: sam(loan('saga-2', 'Saga 2', { name: 'Saga', volumeFrom: 2, volumeTo: 2 })),
+    }));
+
+    show();
+
+    const row = (await screen.findByRole('checkbox', { name: /^Saga 2/ })).closest('li');
+
+    expect(row).toHaveTextContent('Saga · Volume 2');
+    expect(row).toHaveTextContent('Out 5 weeks');
+    expect(row).toHaveTextContent('Lent 25 October 2026');
 });
 
 it('records only the selected return and leaves the other books lent', async () => {

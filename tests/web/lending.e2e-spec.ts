@@ -114,10 +114,10 @@ describe('Lending', () => {
 
         await sam.waitFor();
 
-        expect(await sam.getByText('2 books currently lent').count()).toBe(1);
+        expect(await sam.getByText(/^2 books · oldest lent /).count()).toBe(1);
         expect(await sam.getByRole('link', { name: 'Piranesi' }).count()).toBe(1);
         expect(await sam.getByRole('link', { name: 'Dune' }).count()).toBe(1);
-        expect(await sam.getByText(/^Lent \d{1,2} \w+ \d{4}$/).count()).toBe(2);
+        expect(await sam.getByText('Out today').count()).toBe(2);
         await capture(page, 'lent-books');
     });
 
@@ -140,7 +140,7 @@ describe('Lending', () => {
         expect(
             await page
                 .getByRole('region', { name: 'Sam Taylor' })
-                .getByText('2 books currently lent')
+                .getByText(/^2 books · oldest lent /)
                 .count(),
         ).toBe(1);
     });
@@ -159,6 +159,54 @@ describe('Lending', () => {
         await page.getByText(/Already lent: Piranesi/).waitFor();
         expect(await page.getByText('Already lent to Morgan').count()).toBe(1);
         expect(await page.getByLabel(/^Receiver name/).inputValue()).toBe('Sam Taylor');
+    });
+});
+
+describe('Lent books shelves', () => {
+    it('shows five covers then the number of other books on the same row', async () => {
+        const books = [];
+
+        for (const title of ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
+            books.push(await book('Book ' + title));
+        }
+
+        await lent('Sam Taylor', ...books);
+        const page = await signedIn('camille');
+
+        await openLoans(page);
+
+        const sam = page.getByRole('region', { name: 'Sam Taylor' });
+        const more = sam.getByRole('link', { name: 'See all 7 books lent to Sam Taylor' });
+
+        await more.waitFor();
+        const [first, last] = await Promise.all([
+            sam.getByRole('listitem').first().boundingBox(),
+            more.boundingBox(),
+        ]);
+
+        expect(await sam.getByRole('listitem').count()).toBe(6);
+        expect(await more.textContent()).toContain('+2 more');
+        expect(Math.round(last!.y)).toBe(Math.round(first!.y));
+        await capture(page, 'lent-books-more');
+    });
+
+    it('opens every book of the receiver from the number of other books, none selected', async () => {
+        const books = [];
+
+        for (const title of ['A', 'B', 'C', 'D', 'E', 'F']) {
+            books.push(await book('Book ' + title));
+        }
+
+        await lent('Sam Taylor', ...books);
+        const page = await signedIn('camille');
+
+        await openLoans(page);
+
+        await page.getByRole('link', { name: 'See all 6 books lent to Sam Taylor' }).click();
+
+        await page.getByRole('heading', { name: 'Record returns' }).waitFor();
+        expect(await page.getByRole('checkbox').count()).toBe(6);
+        expect(await page.getByRole('checkbox', { checked: true }).count()).toBe(0);
     });
 });
 
@@ -185,7 +233,7 @@ describe('Returns', () => {
 
         await sam.waitFor();
 
-        expect(await sam.getByText('1 book currently lent').count()).toBe(1);
+        expect(await sam.getByText('1 book', { exact: true }).count()).toBe(1);
         expect(await sam.getByRole('link', { name: 'Piranesi' }).count()).toBe(1);
     });
 
@@ -246,6 +294,7 @@ describe('Lent books in the library', () => {
 
         await page.getByRole('region', { name: 'Sam Taylor' }).waitFor();
         expect(await page.getByRole('button', { name: /Record the return/ }).count()).toBe(0);
+        expect(await page.getByRole('button', { name: /Record returns/ }).count()).toBe(0);
     });
 
     it('shows a Guest who has a lent book without lending or return actions', async () => {
