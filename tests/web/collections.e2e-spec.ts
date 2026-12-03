@@ -308,6 +308,25 @@ describe('Collections', () => {
         ]).toEqual([0, 0, true]);
     });
 
+    it('dims the covers of a dropped collection only', async () => {
+        const batman = await member(membership('Batman', 1));
+
+        await member(membership('Dune', 1));
+        await admin.call('/collections/' + batman.collection!.id + '/drop', 'POST');
+        const page = await signedIn('camille');
+
+        await page.getByRole('link', { name: 'Collections' }).click();
+
+        await page.getByRole('link', { name: /Dune/ }).waitFor();
+        const opacity = (name: RegExp) =>
+            page
+                .getByRole('link', { name })
+                .locator('.cover-fan')
+                .evaluate((fan) => getComputedStyle(fan).opacity);
+
+        expect([await opacity(/Batman/), await opacity(/Dune/)]).toEqual(['0.5', '1']);
+    });
+
     it('lists only the unfinished collections once chosen', async () => {
         await member(membership('Batman', 1));
         const dune = await member(membership('Dune', 1));

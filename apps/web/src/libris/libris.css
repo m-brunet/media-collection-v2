@@ -866,6 +866,105 @@ button.book-card--batch:disabled {
 }
 
 .cover-fan {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 132px;
+    margin-bottom: var(--space-4);
+    padding-top: var(--space-4);
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.cover-fan .book-cover {
+    flex: none;
+    width: 72px;
+    margin-bottom: -10px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);
+}
+
+.cover-fan .book-cover + .book-cover {
+    margin-left: -12px;
+}
+
+.cover-fan .book-cover:first-child:not(:only-child) {
+    transform: rotate(-7deg) translateY(4px);
+}
+
+.cover-fan .book-cover:nth-child(2) {
+    z-index: 1;
+}
+
+.cover-fan .book-cover:nth-child(2):last-child,
+.cover-fan .book-cover:nth-child(3) {
+    transform: rotate(7deg) translateY(4px);
+}
+
+.collection-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.collection-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-panel);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.collection-card:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.collection-card__name {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-heading);
+    letter-spacing: normal;
+    font-size: var(--text-lg);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.collection-card:hover .collection-card__name {
+    color: var(--color-accent-strong);
+}
+
+.collection-card__category {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+}
+
+.collection-card__owned {
+    margin-top: var(--space-1);
+    font-size: 15px;
+}
+
+.collection-card__status {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+}
+
+.collection-card--finished .collection-card__status {
+    color: var(--color-accent);
+}
+
+.collection-card--dropped .collection-card__owned,
+.collection-card--dropped .collection-card__status {
+    color: var(--color-text-muted);
+}
+
+.collection-card--dropped .cover-fan {
     opacity: 0.5;
 }
 
@@ -1888,106 +1987,7 @@ a.tag-card__body:focus-visible {
     box-shadow: var(--focus-ring);
 }
 
-.cover-fan {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    height: 132px;
-    margin-bottom: var(--space-4);
-    padding-top: var(--space-4);
-    overflow: hidden;
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-}
-
-.cover-fan .book-cover {
-    flex: none;
-    width: 72px;
-    margin-bottom: -10px;
-    box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);
-}
-
-.cover-fan .book-cover + .book-cover {
-    margin-left: -12px;
-}
-
-.cover-fan .book-cover:first-child:not(:only-child) {
-    transform: rotate(-7deg) translateY(4px);
-}
-
-.cover-fan .book-cover:nth-child(2) {
-    z-index: 1;
-}
-
-.cover-fan .book-cover:nth-child(2):last-child,
-.cover-fan .book-cover:nth-child(3) {
-    transform: rotate(7deg) translateY(4px);
-}
-
-.collection-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: var(--space-5);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.collection-card {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-panel);
-    color: var(--color-text);
-    text-decoration: none;
-}
-
-.collection-card:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-}
-
-.collection-card__name {
-    margin-bottom: var(--space-3);
-    font-family: var(--font-heading);
-    letter-spacing: normal;
-    font-size: var(--text-lg);
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-}
-
-.collection-card:hover .collection-card__name {
-    color: var(--color-accent-strong);
-}
-
-.collection-card__category {
-    color: var(--color-text-secondary);
-    font-size: var(--text-sm);
-}
-
-.collection-card__owned {
-    margin-top: var(--space-1);
-    font-size: 15px;
-}
-
-.collection-card__status {
-    color: var(--color-text-secondary);
-    font-size: var(--text-sm);
-}
-
-.collection-card--finished .collection-card__status {
-    color: var(--color-accent);
-}
-
-.collection-card--dropped .collection-card__owned,
-.collection-card--dropped .collection-card__status {
-    color: var(--color-text-muted);
-}
-
-.collection-card--dropped .tag-card__empty {
+.tag-card__empty {
     align-self: center;
     width: 72px;
     height: 96px;
