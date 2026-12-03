@@ -933,7 +933,7 @@ button.book-card--batch:disabled {
 }
 
 .collection-card .cover-fan .book-cover + .book-cover {
-    margin-left: -50px;
+    margin-left: -43px;
 }
 
 .collection-card:focus-visible {
