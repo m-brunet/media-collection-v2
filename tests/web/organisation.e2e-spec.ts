@@ -670,6 +670,20 @@ describe('Tags', () => {
         ]);
     });
 
+    it('shows the covers of a tag without dimming them', async () => {
+        const tag = await created<TagDto>('/tags', { name: 'Fantasy' });
+
+        await book('Piranesi', { tags: [{ id: tag.id }] });
+        const page = await signedIn('camille');
+
+        await page.getByRole('link', { name: 'Tags' }).click();
+
+        const fan = page.getByRole('link', { name: /Fantasy/ }).locator('.cover-fan');
+
+        await fan.waitFor();
+        expect(await fan.evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
+    });
+
     it('renames a tag on every linked book', async () => {
         const tag = await created<TagDto>('/tags', { name: 'Fantasy' });
         const piranesi = await book('Piranesi', { tags: [{ id: tag.id }] });
