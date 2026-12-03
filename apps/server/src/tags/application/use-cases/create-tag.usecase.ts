@@ -40,7 +40,7 @@ export class CreateTag implements CreateTagUseCase {
                 await this.tags.create(tag);
 
                 return {
-                    result: this.viewer.view(tag, new Map()),
+                    result: await this.viewer.view(tag),
                     before: null,
                     after: TagSnapshot.of(tag),
                 };

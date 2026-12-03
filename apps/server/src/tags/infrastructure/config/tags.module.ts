@@ -5,6 +5,7 @@ import type { BookTagReader } from '../../../books/application/ports/driven/book
 import type { TagAssignment } from '../../../books/application/ports/driven/tag-assignment.interface.js';
 import type { TagFinder } from '../../../books/application/ports/driven/tag-finder.interface.js';
 import type { BookTagStore } from '../../application/ports/driven/book-tag-store.interface.js';
+import type { TagPreviewReader } from '../../application/ports/driven/tag-preview-reader.interface.js';
 import type { TagRepository } from '../../application/ports/driven/tag-repository.interface.js';
 import { BookTagAssignment } from '../../application/services/book-tag-assignment.service.js';
 import { TagLoader } from '../../application/services/tag-loader.service.js';
@@ -22,6 +23,7 @@ import { TagsController } from '../adapters/driving/web/tags.controller.js';
 export interface TagsDependencies {
     tags: TagRepository;
     store: BookTagStore;
+    previews: TagPreviewReader;
     ids: IdGenerator;
     clock: Clock;
     operations: AuditedOperation;
@@ -30,6 +32,7 @@ export interface TagsDependencies {
 const token = {
     tags: 'TAGS_REPOSITORY',
     store: 'TAGS_BOOK_TAGS',
+    previews: 'TAGS_PREVIEWS',
     ids: 'TAGS_IDS',
     clock: 'TAGS_CLOCK',
     operations: 'TAGS_AUDITED_OPERATION',
@@ -48,14 +51,18 @@ const serviceProviders: Provider[] = [
         inject: [token.tags],
         useFactory: (tags: TagRepository) => new TagNaming(tags),
     },
-    { provide: token.viewer, useFactory: () => new TagViewer() },
+    {
+        provide: token.viewer,
+        inject: [token.store, token.previews],
+        useFactory: (store: BookTagStore, previews: TagPreviewReader) =>
+            new TagViewer(store, previews),
+    },
 ];
 const useCaseProviders: Provider[] = [
     {
         provide: 'TAGS_LIST',
-        inject: [token.tags, token.store, token.viewer],
-        useFactory: (tags: TagRepository, store: BookTagStore, viewer: TagViewer) =>
-            new ListTags(tags, store, viewer),
+        inject: [token.tags, token.viewer],
+        useFactory: (tags: TagRepository, viewer: TagViewer) => new ListTags(tags, viewer),
     },
     {
         provide: 'TAGS_CREATE',
@@ -73,7 +80,6 @@ const useCaseProviders: Provider[] = [
         provide: 'TAGS_RENAME',
         inject: [
             token.tags,
-            token.store,
             token.loader,
             token.naming,
             token.viewer,
@@ -82,13 +88,12 @@ const useCaseProviders: Provider[] = [
         ],
         useFactory: (
             tags: TagRepository,
-            store: BookTagStore,
             loader: TagLoader,
             naming: TagNaming,
             viewer: TagViewer,
             clock: Clock,
             operations: AuditedOperation,
-        ) => new RenameTag(tags, store, loader, naming, viewer, clock, operations),
+        ) => new RenameTag(tags, loader, naming, viewer, clock, operations),
     },
     {
         provide: 'TAGS_DELETE',

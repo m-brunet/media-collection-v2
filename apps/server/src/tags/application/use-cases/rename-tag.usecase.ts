@@ -2,7 +2,6 @@ import type { RenameTagUseCase } from '../ports/driving/rename-tag-use-case.inte
 import { TagAudit } from '../tag-audit.js';
 import { TagSnapshot } from '../tag-snapshot.helper.js';
 import type { TagView } from '../tag-views.js';
-import type { BookTagStore } from '../ports/driven/book-tag-store.interface.js';
 import type { TagRepository } from '../ports/driven/tag-repository.interface.js';
 import { TagLoader } from '../services/tag-loader.service.js';
 import { TagNaming } from '../services/tag-naming.service.js';
@@ -15,7 +14,6 @@ import { ActorAuthorization } from '../../../shared/domain/actor.helper.js';
 export class RenameTag implements RenameTagUseCase {
     constructor(
         private readonly tags: TagRepository,
-        private readonly store: BookTagStore,
         private readonly loader: TagLoader,
         private readonly naming: TagNaming,
         private readonly viewer: TagViewer,
@@ -41,7 +39,7 @@ export class RenameTag implements RenameTagUseCase {
                 await this.tags.save(tag);
 
                 return {
-                    result: this.viewer.view(tag, await this.store.countByTag()),
+                    result: await this.viewer.view(tag),
                     before,
                     after: TagSnapshot.of(tag),
                 };

@@ -15,13 +15,22 @@ afterEach(() => {
 });
 
 const tags: TagDto[] = [
-    { id: 't1', name: 'Fantasy', bookCount: 86 },
-    { id: 't2', name: 'Médiéval', bookCount: 1 },
-    { id: 't3', name: 'To explore', bookCount: 0 },
+    {
+        id: 't1',
+        name: 'Fantasy',
+        bookCount: 86,
+        previews: [{ id: 'b1', title: 'Piranesi', updatedAt: '2026-01-01T00:00:00.000Z' }],
+    },
+    { id: 't2', name: 'Médiéval', bookCount: 1, previews: [] },
+    { id: 't3', name: 'To explore', bookCount: 0, previews: [] },
 ];
 
 function show() {
     return renderRoute('/tags', { '/tags': <TagsPage /> });
+}
+
+function names() {
+    return [...document.querySelectorAll('.tag-card__name')].map((name) => name.textContent);
 }
 
 function row(name: string) {
@@ -36,7 +45,63 @@ it('lists every tag with the number of its books', async () => {
     expect(await screen.findByText('Fantasy')).toBeInTheDocument();
     expect(row('Fantasy')).toHaveTextContent('86 books');
     expect(row('Médiéval')).toHaveTextContent('1 book');
-    expect(row('To explore')).toHaveTextContent('0 books');
+    expect(row('To explore')).toHaveTextContent('Not on any book yet');
+});
+
+it('shows the covers of the books added last to a tag', async () => {
+    new FakeApi().signedIn(account()).on('GET /tags', () => ({ status: 200, body: tags }));
+
+    show();
+    await screen.findByText('Fantasy');
+
+    expect(row('Fantasy').querySelector('img')).toHaveAttribute(
+        'src',
+        '/api/books/b1/cover?v=2026-01-01T00%3A00%3A00.000Z',
+    );
+});
+
+it('opens the books of a tag in My books', async () => {
+    new FakeApi().signedIn(account()).on('GET /tags', () => ({ status: 200, body: tags }));
+
+    show();
+
+    expect(await screen.findByRole('link', { name: 'Fantasy, 86 books' })).toHaveAttribute(
+        'href',
+        '/books?tag=t1',
+    );
+});
+
+it('does not link an unused tag to an empty list of books', async () => {
+    new FakeApi().signedIn(account()).on('GET /tags', () => ({ status: 200, body: tags }));
+
+    show();
+    await screen.findByText('To explore');
+
+    expect(within(row('To explore')).queryByRole('link')).not.toBeInTheDocument();
+});
+
+const unequal: TagDto[] = [
+    { id: 't1', name: 'Adventure', bookCount: 2, previews: [] },
+    { id: 't2', name: 'Fantasy', bookCount: 86, previews: [] },
+];
+
+it('puts the most used tags first', async () => {
+    new FakeApi().signedIn(account()).on('GET /tags', () => ({ status: 200, body: unequal }));
+
+    show();
+    await screen.findByText('Fantasy');
+
+    expect(names()).toEqual(['Fantasy', 'Adventure']);
+});
+
+it('sorts the tags from A to Z on request', async () => {
+    new FakeApi().signedIn(account()).on('GET /tags', () => ({ status: 200, body: unequal }));
+    show();
+    await screen.findByText('Fantasy');
+
+    await userEvent.selectOptions(screen.getByLabelText('Sort tags'), 'A to Z');
+
+    expect(names()).toEqual(['Adventure', 'Fantasy']);
 });
 
 it('finds a tag ignoring case and accents', async () => {
@@ -56,9 +121,12 @@ it('creates a tag and lists it', async () => {
         .signedIn(account())
         .on('GET /tags', () => ({ status: 200, body: saved }))
         .on('POST /tags', () => {
-            saved = [...tags, { id: 't4', name: 'Adventure', bookCount: 0 }];
+            saved = [...tags, { id: 't4', name: 'Adventure', bookCount: 0, previews: [] }];
 
-            return { status: 201, body: { id: 't4', name: 'Adventure', bookCount: 0 } };
+            return {
+                status: 201,
+                body: { id: 't4', name: 'Adventure', bookCount: 0, previews: [] },
+            };
         });
 
     show();
@@ -74,6 +142,15 @@ it('creates a tag and lists it', async () => {
     expect(screen.getByText('Adventure')).toBeInTheDocument();
 });
 
+it('opens the creation from the card after the last tag', async () => {
+    new FakeApi().signedIn(account()).on('GET /tags', () => ({ status: 200, body: tags }));
+    show();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'New tag' }));
+
+    expect(screen.getByRole('dialog', { name: 'Create tag' })).toBeInTheDocument();
+});
+
 it('keeps the rename dialog open with the reason when the name is taken', async () => {
     new FakeApi()
         .signedIn(account())
@@ -83,7 +160,8 @@ it('keeps the rename dialog open with the reason when the name is taken', async 
             body: { message: 'Taken', reason: 'tag-name-taken' },
         }));
     show();
-    await userEvent.click(await screen.findByRole('button', { name: 'Rename To explore' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Actions for To explore' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
     const dialog = screen.getByRole('dialog', { name: 'Rename tag' });
 
     await userEvent.clear(within(dialog).getByLabelText(/Tag name/));
@@ -101,8 +179,9 @@ it('keeps the rename dialog open with the reason when the name is taken', async 
 it('tells how many books lose a tag before deleting it', async () => {
     new FakeApi().signedIn(account()).on('GET /tags', () => ({ status: 200, body: tags }));
     show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Actions for Fantasy' }));
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete Fantasy' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 
     expect(
         within(screen.getByRole('dialog', { name: 'Delete Fantasy?' })).getByText(
@@ -118,7 +197,8 @@ it('deletes a tag once confirmed', async () => {
         .on('DELETE /tags/t1', () => ({ status: 204 }));
 
     show();
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete Fantasy' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Actions for Fantasy' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
     const dialog = screen.getByRole('dialog', { name: 'Delete Fantasy?' });
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete tag' }));
@@ -138,7 +218,8 @@ it('shows a Guest the tags without managing them', async () => {
 
     expect(await screen.findByText('Fantasy')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Create tag' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Delete Fantasy' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Actions for Fantasy' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'New tag' })).not.toBeInTheDocument();
 });
 
 it('invites to create the first tag', async () => {

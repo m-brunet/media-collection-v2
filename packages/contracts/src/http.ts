@@ -680,6 +680,13 @@ export interface TagDto {
     id: string;
     name: string;
     bookCount: number;
+    previews: TagPreviewDto[];
+}
+
+export interface TagPreviewDto {
+    id: string;
+    title: string;
+    updatedAt: string;
 }
 
 export interface ReceiverDto {
