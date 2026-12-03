@@ -1,7 +1,9 @@
 import type { BookTagStore } from '../ports/driven/book-tag-store.interface.js';
-import type { TagPreviewReader } from '../ports/driven/tag-preview-reader.interface.js';
+import type {
+    CoveredTaggedBook,
+    TagCoverCandidates,
+} from '../ports/driven/tag-cover-candidates.interface.js';
 import type { TagRepository } from '../ports/driven/tag-repository.interface.js';
-import type { TagPreviewView } from '../tag-views.js';
 import { BookTagAssignment } from '../services/book-tag-assignment.service.js';
 import { TagLoader } from '../services/tag-loader.service.js';
 import { TagNaming } from '../services/tag-naming.service.js';
@@ -38,57 +40,15 @@ export class MemoryBookTags implements BookTagStore {
     }
 }
 
-export interface CoveredBook {
-    title: string;
-    createdAt: string;
-    updatedAt: string;
-    collectionId: string | null;
-}
-
-export class MemoryTagPreviews implements TagPreviewReader {
-    readonly covered = new Map<string, CoveredBook>();
+export class MemoryTagCoverCandidates implements TagCoverCandidates {
+    readonly covered = new Map<string, Omit<CoveredTaggedBook, 'id' | 'tagIds'>>();
 
     constructor(private readonly store: MemoryBookTags) {}
 
-    async latestCovers(perTag: number): Promise<Map<string, TagPreviewView[]>> {
-        const previews = new Map<string, TagPreviewView[]>();
-
-        for (const tagId of new Set([...this.store.links.values()].flat())) {
-            const shown = this.ranked(tagId).slice(0, perTag);
-
-            if (shown.length > 0) {
-                previews.set(tagId, shown);
-            }
-        }
-
-        return previews;
-    }
-
-    private ranked(tagId: string): TagPreviewView[] {
-        const turns = new Map<string, number>();
-        const latest = [...this.covered.entries()]
-            .filter(([bookId]) => this.store.links.get(bookId)?.includes(tagId))
-            .sort(
-                ([firstId, first], [secondId, second]) =>
-                    second.createdAt.localeCompare(first.createdAt) ||
-                    secondId.localeCompare(firstId),
-            );
-        const withTurns = latest.map(([bookId, book], index) => {
-            const group = book.collectionId ?? bookId;
-            const turn = (turns.get(group) ?? 0) + 1;
-
-            turns.set(group, turn);
-
-            return { bookId, book, turn, index };
-        });
-
-        return withTurns
-            .sort((first, second) => first.turn - second.turn || first.index - second.index)
-            .map(({ bookId, book }) => ({
-                id: bookId,
-                title: book.title,
-                updatedAt: book.updatedAt,
-            }));
+    async list(): Promise<CoveredTaggedBook[]> {
+        return [...this.covered.entries()]
+            .map(([id, book]) => ({ ...book, id, tagIds: [...(this.store.links.get(id) ?? [])] }))
+            .filter((book) => book.tagIds.length > 0);
     }
 }
 
@@ -143,7 +103,7 @@ export class TagDoubles {
     static labels() {
         const store = new MemoryBookTags();
         const tags = new MemoryTags(store);
-        const previews = new MemoryTagPreviews(store);
+        const covers = new MemoryTagCoverCandidates(store);
         const trail = new MemoryAuditTrail();
         const loader = new TagLoader(tags);
         let counter = 0;
@@ -153,13 +113,13 @@ export class TagDoubles {
         return {
             tags,
             store,
-            previews,
+            covers,
             trail,
             loader,
             ids,
             clock,
             naming: new TagNaming(tags),
-            viewer: new TagViewer(store, previews),
+            viewer: new TagViewer(store, covers),
             operations: AuditDoubles.auditedOperation(trail),
             assignment: new BookTagAssignment(tags, store, loader, ids, clock),
         };
@@ -185,7 +145,7 @@ export class TagDoubles {
         createdAt: string,
         collectionId: string | null = null,
     ) {
-        current.previews.covered.set(bookId, {
+        current.covers.covered.set(bookId, {
             title,
             createdAt,
             updatedAt: createdAt,

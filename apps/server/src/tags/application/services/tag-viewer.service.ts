@@ -1,5 +1,6 @@
 import type { BookTagStore } from '../ports/driven/book-tag-store.interface.js';
-import type { TagPreviewReader } from '../ports/driven/tag-preview-reader.interface.js';
+import type { TagCoverCandidates } from '../ports/driven/tag-cover-candidates.interface.js';
+import { TagCoverPicker } from '../tag-cover-picker.helper.js';
 import type { TagPreviewView, TagView } from '../tag-views.js';
 import type { Tag } from '../../domain/entities/tag.entity.js';
 
@@ -8,7 +9,7 @@ export class TagViewer {
 
     constructor(
         private readonly store: BookTagStore,
-        private readonly previews: TagPreviewReader,
+        private readonly candidates: TagCoverCandidates,
     ) {}
 
     async view(tag: Tag): Promise<TagView> {
@@ -23,11 +24,13 @@ export class TagViewer {
         return tags.map((tag) => this.shown(tag, counts, previews));
     }
 
-    private usage() {
-        return Promise.all([
+    private async usage() {
+        const [counts, books] = await Promise.all([
             this.store.countByTag(),
-            this.previews.latestCovers(TagViewer.previewCount),
+            this.candidates.list(),
         ]);
+
+        return [counts, TagCoverPicker.pick(books, TagViewer.previewCount)] as const;
     }
 
     private shown(

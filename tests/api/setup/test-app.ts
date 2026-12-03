@@ -64,7 +64,7 @@ import { KyselyBookcaseSpineReader } from '../../../apps/server/src/locations/in
 import { TagsModule } from '../../../apps/server/src/tags/infrastructure/config/tags.module.js';
 import { KyselyTagRepository } from '../../../apps/server/src/tags/infrastructure/adapters/driven/persistence/kysely-tag.repository.js';
 import { KyselyBookTagStore } from '../../../apps/server/src/tags/infrastructure/adapters/driven/persistence/kysely-book-tag-store.adapter.js';
-import { KyselyTagPreviewReader } from '../../../apps/server/src/tags/infrastructure/adapters/driven/persistence/kysely-tag-preview-reader.adapter.js';
+import { KyselyTagCoverCandidates } from '../../../apps/server/src/tags/infrastructure/adapters/driven/persistence/kysely-tag-cover-candidates.adapter.js';
 import { KyselyCollectionRepository } from '../../../apps/server/src/collections/infrastructure/adapters/driven/persistence/kysely-collection.repository.js';
 import { KyselyCollectionMemberStore } from '../../../apps/server/src/collections/infrastructure/adapters/driven/persistence/kysely-collection-member-store.adapter.js';
 import { KyselyBookRepository } from '../../../apps/server/src/books/infrastructure/adapters/driven/persistence/kysely-book.repository.js';
@@ -319,7 +319,7 @@ export class TestApp {
                     TagsModule.register({
                         tags,
                         store: bookTags,
-                        previews: new KyselyTagPreviewReader(database.connections),
+                        covers: new KyselyTagCoverCandidates(database.connections),
                         ids,
                         clock,
                         operations,
