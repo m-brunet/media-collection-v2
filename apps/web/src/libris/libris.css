@@ -865,103 +865,8 @@ button.book-card--batch:disabled {
     font-size: var(--text-sm);
 }
 
-.collection-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) var(--space-6);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.collection-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    height: 100%;
-    padding: var(--space-6);
-    border-radius: var(--radius-lg);
-    background: var(--color-panel);
-    color: var(--color-text);
-    text-decoration: none;
-}
-
-.collection-card:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-}
-
-.collection-card__identity {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
-    gap: var(--space-4);
-}
-
-.collection-card__title {
-    display: grid;
-    gap: var(--space-1);
-}
-
-.collection-card__category {
-    color: var(--color-text-secondary);
-    font-size: var(--text-sm);
-}
-
-.collection-card__name {
-    font-family: var(--font-heading);
-    letter-spacing: normal;
-    font-size: 23px;
-    line-height: 1.25;
-}
-
-.collection-card:hover .collection-card__name {
-    color: var(--color-accent-strong);
-}
-
-.collection-card__open {
-    color: var(--color-accent);
-    font-size: var(--text-sm);
-}
-
-.collection-card__coverage {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-}
-
-.collection-card__covers {
-    display: flex;
-    flex: none;
-    gap: 18px;
-}
-
-.collection-card__covers .book-cover {
-    width: 67px;
-}
-
-.collection-card__counts {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    min-width: 0;
-}
-
-.collection-card__owned {
-    font-size: 16px;
-}
-
-.collection-card__status {
-    color: var(--color-text-secondary);
-    font-size: var(--text-sm);
-}
-
-.collection-card__status--finished {
-    color: var(--color-accent);
-}
-
-.collection-card__status--dropped {
-    color: var(--color-text-muted);
+.cover-fan {
+    opacity: 0.5;
 }
 
 .collection-page {
@@ -1983,7 +1888,7 @@ a.tag-card__body:focus-visible {
     box-shadow: var(--focus-ring);
 }
 
-.tag-card__covers {
+.cover-fan {
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -1995,31 +1900,94 @@ a.tag-card__body:focus-visible {
     background: var(--color-surface);
 }
 
-.tag-card__covers .book-cover {
+.cover-fan .book-cover {
     flex: none;
     width: 72px;
     margin-bottom: -10px;
     box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);
 }
 
-.tag-card__covers .book-cover + .book-cover {
+.cover-fan .book-cover + .book-cover {
     margin-left: -12px;
 }
 
-.tag-card__covers .book-cover:first-child:not(:only-child) {
+.cover-fan .book-cover:first-child:not(:only-child) {
     transform: rotate(-7deg) translateY(4px);
 }
 
-.tag-card__covers .book-cover:nth-child(2) {
+.cover-fan .book-cover:nth-child(2) {
     z-index: 1;
 }
 
-.tag-card__covers .book-cover:nth-child(2):last-child,
-.tag-card__covers .book-cover:nth-child(3) {
+.cover-fan .book-cover:nth-child(2):last-child,
+.cover-fan .book-cover:nth-child(3) {
     transform: rotate(7deg) translateY(4px);
 }
 
-.tag-card__empty {
+.collection-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.collection-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-panel);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.collection-card:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.collection-card__name {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-heading);
+    letter-spacing: normal;
+    font-size: var(--text-lg);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.collection-card:hover .collection-card__name {
+    color: var(--color-accent-strong);
+}
+
+.collection-card__category {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+}
+
+.collection-card__owned {
+    margin-top: var(--space-1);
+    font-size: 15px;
+}
+
+.collection-card__status {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+}
+
+.collection-card--finished .collection-card__status {
+    color: var(--color-accent);
+}
+
+.collection-card--dropped .collection-card__owned,
+.collection-card--dropped .collection-card__status {
+    color: var(--color-text-muted);
+}
+
+.collection-card--dropped .tag-card__empty {
     align-self: center;
     width: 72px;
     height: 96px;

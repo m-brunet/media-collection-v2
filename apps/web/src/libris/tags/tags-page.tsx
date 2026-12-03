@@ -26,14 +26,14 @@ type Editing =
 function TagCovers({ tag }: { tag: TagDto }) {
     if (tag.bookCount === 0) {
         return (
-            <div className="tag-card__covers" aria-hidden="true">
+            <div className="cover-fan" aria-hidden="true">
                 <span className="tag-card__empty" />
             </div>
         );
     }
 
     return (
-        <div className="tag-card__covers" aria-hidden="true">
+        <div className="cover-fan" aria-hidden="true">
             {tag.previews.length === 0 ? (
                 <BookCover src={null} title={tag.name} size="small" />
             ) : (

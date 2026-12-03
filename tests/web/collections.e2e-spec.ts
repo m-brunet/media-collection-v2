@@ -258,7 +258,7 @@ describe('Collections', () => {
         expect((await admin.call<BookDto>('/books/' + book.id)).body.collection).toBeNull();
     });
 
-    it('keeps the collection cards in two columns at 1280 px', async () => {
+    it('keeps the collection cards side by side at 1280 px', async () => {
         await member(membership('Batman', 1));
         await member(membership('Dune', 1, 3));
         const page = await signedIn('camille', viewports.minimumDesktop);
@@ -325,7 +325,7 @@ describe('Collections', () => {
     });
 
     it.each([viewports.minimumDesktop, viewports.referenceDesktop])(
-        'fits three cover previews and the counts inside a card at $width px',
+        'shows the name above three covers and the counts under them at $width px',
         async (viewport) => {
             for (const volume of [1, 2, 3]) {
                 const saved = await member(membership('Batman', volume));
@@ -345,23 +345,33 @@ describe('Collections', () => {
 
             const card = page.locator('.collection-card').first();
 
-            await card.locator('.collection-card__covers .book-cover').nth(2).waitFor();
+            await card.locator('.cover-fan .book-cover').nth(2).waitFor();
             const fit = await card.evaluate((element) => {
                 const box = (selector: string) =>
                     element.querySelector(selector)!.getBoundingClientRect();
-                const counts = box('.collection-card__counts');
+                const fan = box('.cover-fan');
+                const card = element.getBoundingClientRect();
 
                 return {
-                    covers: element.querySelectorAll('.collection-card__covers .book-cover').length,
-                    apart: box('.collection-card__covers').right <= counts.left,
-                    inside: counts.right <= element.getBoundingClientRect().right,
-                    unclipped: [...element.querySelectorAll('.collection-card__counts *')].every(
-                        (child) => child.scrollWidth <= child.clientWidth + 1,
-                    ),
+                    covers: element.querySelectorAll('.cover-fan .book-cover').length,
+                    nameAbove: box('.collection-card__name').bottom <= fan.top,
+                    countsBelow: box('.collection-card__owned').top >= fan.bottom,
+                    inside: box('.collection-card__status').bottom <= card.bottom,
+                    unclipped: [
+                        ...element.querySelectorAll(
+                            '.collection-card__owned, .collection-card__status',
+                        ),
+                    ].every((child) => child.scrollWidth <= child.clientWidth + 1),
                 };
             });
 
-            expect(fit).toEqual({ covers: 3, apart: true, inside: true, unclipped: true });
+            expect(fit).toEqual({
+                covers: 3,
+                nameAbove: true,
+                countsBelow: true,
+                inside: true,
+                unclipped: true,
+            });
         },
     );
 
