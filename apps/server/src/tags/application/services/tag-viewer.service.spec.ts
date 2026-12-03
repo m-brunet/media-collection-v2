@@ -7,9 +7,10 @@ async function coveredBook(
     tag: Tag,
     bookId: string,
     addedAt: string,
+    collectionId: string | null = null,
 ) {
     await TagDoubles.labelled(current, bookId, tag);
-    TagDoubles.covered(current, bookId, bookId, addedAt);
+    TagDoubles.covered(current, bookId, bookId, addedAt, collectionId);
 }
 
 describe('TagViewer', () => {
@@ -48,6 +49,35 @@ describe('TagViewer', () => {
             'earthsea',
             'hobbit',
         ]);
+    });
+    it('previews one cover per collection before a second one from the same collection', async () => {
+        const current = TagDoubles.labels();
+        const tag = await TagDoubles.tagged(current, 'Riftwar Saga');
+
+        await coveredBook(current, tag, 'magician', '2026-01-01T00:00:00.000Z', 'riftwar');
+        await coveredBook(current, tag, 'daughter', '2026-02-01T00:00:00.000Z', 'empire');
+        await coveredBook(current, tag, 'silverthorn', '2026-03-01T00:00:00.000Z', 'riftwar');
+        await coveredBook(current, tag, 'darkness', '2026-04-01T00:00:00.000Z', 'riftwar');
+
+        const result = await current.viewer.view(tag);
+
+        expect(result.previews.map((preview) => preview.id)).toEqual([
+            'darkness',
+            'daughter',
+            'silverthorn',
+        ]);
+    });
+    it('counts each book outside a collection as its own group', async () => {
+        const current = TagDoubles.labels();
+        const tag = await TagDoubles.tagged(current, 'World of Darkness');
+
+        await coveredBook(current, tag, 'rulebook', '2026-01-01T00:00:00.000Z');
+        await coveredBook(current, tag, 'v5-1', '2026-02-01T00:00:00.000Z', 'v5');
+        await coveredBook(current, tag, 'v5-2', '2026-03-01T00:00:00.000Z', 'v5');
+
+        const result = await current.viewer.view(tag);
+
+        expect(result.previews.map((preview) => preview.id)).toEqual(['v5-2', 'rulebook', 'v5-1']);
     });
     it('leaves out the books without a cover', async () => {
         const current = TagDoubles.labels();

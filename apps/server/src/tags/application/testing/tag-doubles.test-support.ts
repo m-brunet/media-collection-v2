@@ -42,6 +42,7 @@ export interface CoveredBook {
     title: string;
     createdAt: string;
     updatedAt: string;
+    collectionId: string | null;
 }
 
 export class MemoryTagPreviews implements TagPreviewReader {
@@ -51,25 +52,43 @@ export class MemoryTagPreviews implements TagPreviewReader {
 
     async latestCovers(perTag: number): Promise<Map<string, TagPreviewView[]>> {
         const previews = new Map<string, TagPreviewView[]>();
-        const latest = [...this.covered.entries()].sort(
-            ([firstId, first], [secondId, second]) =>
-                second.createdAt.localeCompare(first.createdAt) || secondId.localeCompare(firstId),
-        );
 
-        for (const [bookId, book] of latest) {
-            for (const tagId of this.store.links.get(bookId) ?? []) {
-                const shown = previews.get(tagId) ?? [];
+        for (const tagId of new Set([...this.store.links.values()].flat())) {
+            const shown = this.ranked(tagId).slice(0, perTag);
 
-                if (shown.length < perTag) {
-                    previews.set(tagId, [
-                        ...shown,
-                        { id: bookId, title: book.title, updatedAt: book.updatedAt },
-                    ]);
-                }
+            if (shown.length > 0) {
+                previews.set(tagId, shown);
             }
         }
 
         return previews;
+    }
+
+    private ranked(tagId: string): TagPreviewView[] {
+        const turns = new Map<string, number>();
+        const latest = [...this.covered.entries()]
+            .filter(([bookId]) => this.store.links.get(bookId)?.includes(tagId))
+            .sort(
+                ([firstId, first], [secondId, second]) =>
+                    second.createdAt.localeCompare(first.createdAt) ||
+                    secondId.localeCompare(firstId),
+            );
+        const withTurns = latest.map(([bookId, book], index) => {
+            const group = book.collectionId ?? bookId;
+            const turn = (turns.get(group) ?? 0) + 1;
+
+            turns.set(group, turn);
+
+            return { bookId, book, turn, index };
+        });
+
+        return withTurns
+            .sort((first, second) => first.turn - second.turn || first.index - second.index)
+            .map(({ bookId, book }) => ({
+                id: bookId,
+                title: book.title,
+                updatedAt: book.updatedAt,
+            }));
     }
 }
 
@@ -164,8 +183,14 @@ export class TagDoubles {
         bookId: string,
         title: string,
         createdAt: string,
+        collectionId: string | null = null,
     ) {
-        current.previews.covered.set(bookId, { title, createdAt, updatedAt: createdAt });
+        current.previews.covered.set(bookId, {
+            title,
+            createdAt,
+            updatedAt: createdAt,
+            collectionId,
+        });
     }
 
     static async labelled(

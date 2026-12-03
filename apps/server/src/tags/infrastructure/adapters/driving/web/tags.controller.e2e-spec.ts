@@ -43,14 +43,22 @@ async function tagged(...tagIds: string[]) {
     return response.body;
 }
 
-async function titled(title: string, tagId: string) {
+async function titled(title: string, tagId: string, collection: string | null = null) {
     const client = await app.authenticatedClient(owner);
 
     app.advance(60_000);
     const response = await client.call<BookDto>(
         '/books',
         'POST',
-        BookInputFixture.of({ title, isbn: null, noIsbn: true, tags: [{ id: tagId }] }),
+        BookInputFixture.of({
+            title,
+            isbn: null,
+            noIsbn: true,
+            tags: [{ id: tagId }],
+            collection: collection
+                ? { collection: { name: collection }, volumeFrom: 1, volumeTo: 1 }
+                : null,
+        }),
     );
 
     if (response.status !== 201) {
@@ -111,6 +119,27 @@ describe('GET /api/tags', () => {
                 updatedAt: book.updatedAt,
             })),
         );
+    });
+    it('previews one cover per collection before a second one from the same collection', async () => {
+        const riftwar = await tag('Riftwar Saga');
+        const daughter = await withCover(
+            await titled('Daughter of the Empire', riftwar.id, 'Empire'),
+        );
+
+        await withCover(await titled('Magician', riftwar.id, 'Riftwar'));
+        const silverthorn = await withCover(await titled('Silverthorn', riftwar.id, 'Riftwar'));
+        const darkness = await withCover(
+            await titled('A Darkness at Sethanon', riftwar.id, 'Riftwar'),
+        );
+        const client = await app.authenticatedClient(guest);
+
+        const response = await client.call<TagDto[]>('/tags');
+
+        expect(response.body[0]?.previews.map((preview) => preview.id)).toEqual([
+            darkness.id,
+            daughter.id,
+            silverthorn.id,
+        ]);
     });
     it('keeps the tags whose name contains the search, ignoring case and accents', async () => {
         await tag('Médiéval');
