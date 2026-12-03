@@ -903,7 +903,7 @@ button.book-card--batch:disabled {
 
 .collection-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-5);
     margin: 0;
     padding: 0;
@@ -914,12 +914,25 @@ button.book-card--batch:disabled {
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: var(--space-4);
+    padding: var(--space-5);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-panel);
     color: var(--color-text);
     text-decoration: none;
+}
+
+.collection-card .cover-fan {
+    height: 180px;
+    padding-top: var(--space-5);
+}
+
+.collection-card .cover-fan .book-cover {
+    width: 100px;
+}
+
+.collection-card .cover-fan .book-cover + .book-cover {
+    margin-left: -20px;
 }
 
 .collection-card:focus-visible {
@@ -931,7 +944,7 @@ button.book-card--batch:disabled {
     margin-bottom: var(--space-3);
     font-family: var(--font-heading);
     letter-spacing: normal;
-    font-size: var(--text-lg);
+    font-size: var(--text-xl);
     line-height: 1.25;
     overflow-wrap: anywhere;
 }
@@ -947,7 +960,7 @@ button.book-card--batch:disabled {
 
 .collection-card__owned {
     margin-top: var(--space-1);
-    font-size: 15px;
+    font-size: 16px;
 }
 
 .collection-card__status {

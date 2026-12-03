@@ -258,26 +258,27 @@ describe('Collections', () => {
         expect((await admin.call<BookDto>('/books/' + book.id)).body.collection).toBeNull();
     });
 
-    it('keeps the collection cards side by side at 1280 px', async () => {
+    it('shows three collection cards per row at 1280 px', async () => {
+        await member(membership('Akira', 1));
         await member(membership('Batman', 1));
         await member(membership('Dune', 1, 3));
+        await member(membership('Naruto', 1));
         const page = await signedIn('camille', viewports.minimumDesktop);
 
         await page.getByRole('link', { name: 'Collections' }).click();
 
         const cards = page.locator('.collection-card');
 
-        await cards.nth(1).waitFor();
-        const [first, second] = await Promise.all([
-            cards.nth(0).boundingBox(),
-            cards.nth(1).boundingBox(),
-        ]);
-
-        expect(second!.y).toBe(first!.y);
-        expect(second!.x).toBeGreaterThan(first!.x + first!.width);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-            viewports.minimumDesktop.width,
+        await cards.nth(3).waitFor();
+        const rows = await cards.evaluateAll((elements) =>
+            elements.map((element) => Math.round(element.getBoundingClientRect().top)),
         );
+
+        expect([
+            rows[1] === rows[0] && rows[2] === rows[0],
+            rows[3]! > rows[0]!,
+            await page.evaluate(() => document.documentElement.scrollWidth <= 1280),
+        ]).toEqual([true, true, true]);
         await capture(page, 'collections-list-1280');
     });
 
@@ -371,8 +372,15 @@ describe('Collections', () => {
                 const fan = box('.cover-fan');
                 const card = element.getBoundingClientRect();
 
+                const shown = [...element.querySelectorAll('.cover-fan .book-cover')].map((cover) =>
+                    cover.getBoundingClientRect(),
+                );
+
                 return {
-                    covers: element.querySelectorAll('.cover-fan .book-cover').length,
+                    covers: shown.length,
+                    coversInside: shown.every(
+                        (cover) => cover.left >= fan.left && cover.right <= fan.right,
+                    ),
                     nameAbove: box('.collection-card__name').bottom <= fan.top,
                     countsBelow: box('.collection-card__owned').top >= fan.bottom,
                     inside: box('.collection-card__status').bottom <= card.bottom,
@@ -386,6 +394,7 @@ describe('Collections', () => {
 
             expect(fit).toEqual({
                 covers: 3,
+                coversInside: true,
                 nameAbove: true,
                 countsBelow: true,
                 inside: true,
