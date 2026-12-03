@@ -10,12 +10,10 @@ import { PageHeader } from '../../shared/ui/layout';
 import { Notice } from '../../shared/ui/notice';
 import { EmptyState, LoadingState } from '../../shared/ui/states';
 import { TextField } from '../../shared/ui/text-field';
-import { BookCover } from '../books/book-cover';
-import { BookFormat } from '../../shared/book-form/book-format.util';
-import { LoanLinks } from './loan-links.util';
+import { ReceiverShelf } from './receiver-shelf';
 
 export function LoansPage() {
-    const { t, dates } = useI18n();
+    const { t } = useI18n();
     const { account } = useSession();
     const navigate = useNavigate();
     const location = useLocation();
@@ -27,6 +25,7 @@ export function LoansPage() {
     );
     const [failure, setFailure] = useState<string | null>(null);
     const [attempt, setAttempt] = useState(0);
+    const [now] = useState(() => new Date());
 
     useEffect(() => {
         let current = true;
@@ -122,86 +121,16 @@ export function LoansPage() {
                                 body={t('loans.noResultsHint')}
                             />
                         ) : (
-                            groups.map((group) => (
-                                <section
-                                    key={group.receiver.id}
-                                    className="receiver-group"
-                                    aria-labelledby={'receiver-' + group.receiver.id}
-                                >
-                                    <header className="receiver-group__header">
-                                        <h2
-                                            id={'receiver-' + group.receiver.id}
-                                            className="receiver-group__name"
-                                        >
-                                            {group.receiver.name}
-                                        </h2>
-                                        <p className="eyebrow">
-                                            {group.loans.length === 1
-                                                ? t('loans.booksOne')
-                                                : t('loans.booksMany', {
-                                                      count: group.loans.length,
-                                                  })}
-                                        </p>
-                                    </header>
-                                    <ul className="loan-list">
-                                        {group.loans.map((loan) => (
-                                            <li key={loan.loanId} className="loan-row">
-                                                <BookCover
-                                                    src={
-                                                        loan.book.hasCover
-                                                            ? BookFormat.cover(
-                                                                  loan.book.id,
-                                                                  loan.book.updatedAt,
-                                                              )
-                                                            : null
-                                                    }
-                                                    title={loan.book.title}
-                                                />
-                                                <div className="loan-row__book">
-                                                    <Link
-                                                        to={'/books/' + loan.book.id}
-                                                        className="loan-row__title"
-                                                    >
-                                                        {loan.book.title}
-                                                    </Link>
-                                                    <span className="muted">
-                                                        {loan.book.authors.join(', ')}
-                                                    </span>
-                                                    <span className="loan-row__date">
-                                                        {t('loans.lentOn', {
-                                                            date: dates.date(loan.lentAt),
-                                                        })}
-                                                    </span>
-                                                </div>
-                                                <div className="loan-row__actions">
-                                                    {editor && (
-                                                        <Button
-                                                            icon="lend-return"
-                                                            aria-label={t(
-                                                                'loans.recordReturnNamed',
-                                                                { title: loan.book.title },
-                                                            )}
-                                                            onClick={() =>
-                                                                navigate(
-                                                                    LoanLinks.returns(
-                                                                        group.receiver.id,
-                                                                        loan.loanId,
-                                                                    ),
-                                                                )
-                                                            }
-                                                        >
-                                                            {t('loans.recordReturn')}
-                                                        </Button>
-                                                    )}
-                                                    <Link to={'/books/' + loan.book.id}>
-                                                        {t('loans.viewBook')} →
-                                                    </Link>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </section>
-                            ))
+                            <div className="receiver-shelves">
+                                {groups.map((group) => (
+                                    <ReceiverShelf
+                                        key={group.receiver.id}
+                                        group={group}
+                                        editor={editor}
+                                        now={now}
+                                    />
+                                ))}
+                            </div>
                         )}
                     </>
                 )}

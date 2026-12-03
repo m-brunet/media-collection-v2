@@ -5,12 +5,11 @@ export class LoanLinks {
         return '/loans/lend?book=' + encodeURIComponent(bookId);
     }
 
+    static receiverReturns(receiverId: string): string {
+        return '/loans/return?receiver=' + encodeURIComponent(receiverId);
+    }
+
     static returns(receiverId: string, loanId: string): string {
-        return (
-            '/loans/return?receiver=' +
-            encodeURIComponent(receiverId) +
-            '&loan=' +
-            encodeURIComponent(loanId)
-        );
+        return LoanLinks.receiverReturns(receiverId) + '&loan=' + encodeURIComponent(loanId);
     }
 }

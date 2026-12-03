@@ -410,7 +410,7 @@ describe('KyselyActiveLoans', () => {
         return { active, sam, alexandra, piranesi, dune, sweetgrass, pir, dun, swe };
     }
 
-    it('groups active loans by receiver in name order, newest loan first', async () => {
+    it('groups active loans by receiver in name order, oldest loan first', async () => {
         const { active, sam, alexandra, pir, dun, swe } = await lentLibrary();
 
         const result = await active.list({ search: null, receiverId: null });
@@ -419,7 +419,7 @@ describe('KyselyActiveLoans', () => {
             result.map((group) => [group.receiver.id, group.loans.map((l) => l.loanId)]),
         ).toEqual([
             [alexandra, [swe.id]],
-            [sam, [pir.id, dun.id]],
+            [sam, [dun.id, pir.id]],
         ]);
     });
     it('describes each lent book with its lending date', async () => {
@@ -427,7 +427,7 @@ describe('KyselyActiveLoans', () => {
 
         const result = await active.list({ search: null, receiverId: sam });
 
-        expect(result[0]?.loans[0]).toEqual({
+        expect(result[0]?.loans.find((loan) => loan.loanId === pir.id)).toEqual({
             loanId: pir.id,
             lentAt: '2026-10-30T09:00:00.000Z',
             book: {
@@ -439,6 +439,7 @@ describe('KyselyActiveLoans', () => {
                 isbn: '9781635575637',
                 hasCover: true,
                 updatedAt: now,
+                collection: null,
             },
         });
     });
@@ -447,7 +448,61 @@ describe('KyselyActiveLoans', () => {
 
         const result = await active.list({ search: null, receiverId: sam });
 
-        expect(result[0]?.loans.map((loan) => loan.book.title)).toEqual(['Piranesi', 'Dune']);
+        expect(result[0]?.loans.map((loan) => loan.book.title)).toEqual(['Dune', 'Piranesi']);
+    });
+    it('lists the books of a collection first, by collection and volume, with their volumes', async () => {
+        const context = await library();
+        const { book, receiver, lend, db } = context;
+        const sam = await receiver('Sam Taylor');
+        const standalone = await book({ title: 'Dune' });
+        const sagaTwo = await book({ title: 'Saga 2' });
+        const sagaOne = await book({ title: 'Saga 1' });
+        const akira = await book({ title: 'Akira 2-3' });
+        const collection = async (name: string) => {
+            const id = randomUUID();
+
+            await db
+                .insertInto('collections')
+                .values({
+                    id,
+                    name,
+                    name_key: NameKey.of(name),
+                    includes_volume_zero: 0,
+                    status: 'unfinished',
+                    last_volume: null,
+                    category: 'books',
+                    created_at: now,
+                    updated_at: now,
+                })
+                .execute();
+
+            return id;
+        };
+        const saga = await collection('Saga');
+        const akiraCollection = await collection('Akira');
+
+        await db
+            .insertInto('collection_books')
+            .values([
+                { book_id: sagaTwo, collection_id: saga, volume_from: 2, volume_to: 2 },
+                { book_id: sagaOne, collection_id: saga, volume_from: 1, volume_to: 1 },
+                { book_id: akira, collection_id: akiraCollection, volume_from: 2, volume_to: 3 },
+            ])
+            .execute();
+        await lend(standalone, sam, '2026-05-01T09:00:00.000Z');
+        await lend(sagaTwo, sam, '2026-06-01T09:00:00.000Z');
+        await lend(sagaOne, sam, '2026-07-01T09:00:00.000Z');
+        await lend(akira, sam, '2026-08-01T09:00:00.000Z');
+        const active = new KyselyActiveLoans(context.database.connections);
+
+        const result = await active.list({ search: null, receiverId: sam });
+
+        expect(result[0]?.loans.map((loan) => [loan.book.title, loan.book.collection])).toEqual([
+            ['Akira 2-3', { name: 'Akira', volumeFrom: 2, volumeTo: 3 }],
+            ['Saga 1', { name: 'Saga', volumeFrom: 1, volumeTo: 1 }],
+            ['Saga 2', { name: 'Saga', volumeFrom: 2, volumeTo: 2 }],
+            ['Dune', null],
+        ]);
     });
     it('narrows to one receiver', async () => {
         const { active, alexandra } = await lentLibrary();

@@ -16,6 +16,8 @@ export class KyselyActiveLoans implements ActiveLoans {
             .selectFrom('loans')
             .innerJoin('receivers', 'receivers.id', 'loans.receiver_id')
             .innerJoin('books', 'books.id', 'loans.book_id')
+            .leftJoin('collection_books', 'collection_books.book_id', 'books.id')
+            .leftJoin('collections', 'collections.id', 'collection_books.collection_id')
             .select([
                 'loans.id as loan_id',
                 'loans.lent_at',
@@ -28,6 +30,9 @@ export class KyselyActiveLoans implements ActiveLoans {
                 'books.isbn13',
                 'books.cover_file',
                 'books.updated_at',
+                'collections.name as collection_name',
+                'collection_books.volume_from',
+                'collection_books.volume_to',
             ])
             .where('loans.status', '=', 'lent');
 
@@ -47,7 +52,11 @@ export class KyselyActiveLoans implements ActiveLoans {
         const loans = await rows
             .orderBy('receivers.name_key')
             .orderBy('receivers.id')
-            .orderBy('loans.lent_at', 'desc')
+            .orderBy((eb) => eb('collections.name_key', 'is', null))
+            .orderBy('collections.name_key')
+            .orderBy('collections.id')
+            .orderBy('collection_books.volume_from')
+            .orderBy('loans.lent_at')
             .orderBy('books.title_sort_key')
             .execute();
         const authors = await this.authorsOf(loans.map((loan) => loan.book_id));
@@ -73,6 +82,16 @@ export class KyselyActiveLoans implements ActiveLoans {
                     isbn: loan.isbn13,
                     hasCover: loan.cover_file !== null,
                     updatedAt: loan.updated_at,
+                    collection:
+                        loan.collection_name === null ||
+                        loan.volume_from === null ||
+                        loan.volume_to === null
+                            ? null
+                            : {
+                                  name: loan.collection_name,
+                                  volumeFrom: loan.volume_from,
+                                  volumeTo: loan.volume_to,
+                              },
                 },
             });
         }

@@ -2092,21 +2092,163 @@ a.tag-card__body:hover .tag-card__name {
     max-width: 420px;
 }
 
+.receiver-shelves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+}
+
 .receiver-group {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-4);
+    min-width: 0;
     padding: var(--space-5) var(--space-6);
     border-radius: var(--radius-lg);
     background: var(--color-panel);
 }
 
+.receiver-group--wide {
+    grid-column: 1 / -1;
+}
+
 .receiver-group__header {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
+    align-items: center;
     gap: var(--space-2) var(--space-4);
+}
+
+.receiver-group__count {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-md);
+}
+
+.receiver-group__returns {
+    margin-left: auto;
+}
+
+.loan-shelf {
+    --shelf-columns: 3;
+    display: grid;
+    grid-template-columns: repeat(var(--shelf-columns), minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.receiver-group--wide .loan-shelf {
+    --shelf-columns: 6;
+}
+
+.loan-tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.loan-tile__book {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.loan-tile .book-cover {
+    max-width: none;
+}
+
+.loan-tile__title,
+.loan-tile__author {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.loan-tile__book:hover .loan-tile__title {
+    text-decoration: underline;
+}
+
+.loan-tile__author {
+    color: var(--color-text-secondary);
+    font-size: var(--text-md);
+}
+
+.loan-tile__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+}
+
+.loan-out {
+    justify-self: start;
+    padding: 2px var(--space-2);
+    border-radius: 999px;
+    background: var(--color-control);
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+}
+
+.loan-out--long {
+    background: var(--color-warning-surface);
+    color: var(--color-warning);
+}
+
+.loan-more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    aspect-ratio: 2 / 3;
+    padding: var(--space-2);
+    border: 1.5px dashed var(--color-border);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+}
+
+.loan-more:hover,
+.loan-more:focus-visible {
+    border-color: var(--color-accent);
+}
+
+.loan-more__count {
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    color: var(--color-accent);
+}
+
+.loan-more__hint {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    text-align: center;
+}
+
+@media (max-width: 1100px) {
+    .loan-shelf {
+        --shelf-columns: 2;
+    }
+
+    .receiver-group--wide .loan-shelf {
+        --shelf-columns: 4;
+    }
+}
+
+@media (max-width: 760px) {
+    .receiver-shelves {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .loan-shelf,
+    .receiver-group--wide .loan-shelf {
+        --shelf-columns: 3;
+    }
 }
 
 .receiver-group__name {
@@ -2117,7 +2259,6 @@ a.tag-card__body:hover .tag-card__name {
     overflow-wrap: anywhere;
 }
 
-.loan-list,
 .lend-list {
     display: flex;
     flex-direction: column;
@@ -2127,21 +2268,6 @@ a.tag-card__body:hover .tag-card__name {
     list-style: none;
 }
 
-.loan-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-}
-
-.loan-row .book-cover {
-    width: 40px;
-}
-
-.loan-row__book,
 .lend-row__book {
     display: flex;
     flex-direction: column;
@@ -2150,21 +2276,9 @@ a.tag-card__body:hover .tag-card__name {
     overflow-wrap: anywhere;
 }
 
-.loan-row__title,
 .lend-row__title {
     color: var(--color-text);
     font-weight: 600;
-}
-
-.loan-row__date {
-    color: var(--color-text-secondary);
-    font-size: var(--text-md);
-}
-
-.loan-row__actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
 }
 
 .lend-layout {
@@ -2190,8 +2304,33 @@ a.tag-card__body:hover .tag-card__name {
 }
 
 .return-row {
-    grid-column: 1 / -1;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) 8rem 9rem;
+}
+
+.return-row__choice {
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.return-row__cover {
+    flex: none;
+    width: 40px;
+}
+
+.return-row__date {
+    color: var(--color-text-secondary);
+    font-size: var(--text-md);
+    text-align: right;
+}
+
+@media (max-width: 760px) {
+    .return-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .return-row__date {
+        display: none;
+    }
 }
 
 .similar-receiver {
