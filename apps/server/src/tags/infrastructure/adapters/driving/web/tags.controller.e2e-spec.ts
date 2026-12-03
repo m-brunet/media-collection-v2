@@ -43,6 +43,37 @@ async function tagged(...tagIds: string[]) {
     return response.body;
 }
 
+async function titled(title: string, tagId: string) {
+    const client = await app.authenticatedClient(owner);
+
+    app.advance(60_000);
+    const response = await client.call<BookDto>(
+        '/books',
+        'POST',
+        BookInputFixture.of({ title, isbn: null, noIsbn: true, tags: [{ id: tagId }] }),
+    );
+
+    if (response.status !== 201) {
+        throw new Error('Arranging the scenario failed: ' + response.text);
+    }
+
+    return response.body;
+}
+
+async function withCover(saved: BookDto) {
+    const client = await app.authenticatedClient(owner);
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+    const response = await client.call<BookDto>('/books/' + saved.id + '/cover', 'PUT', undefined, {
+        raw: { bytes: png, contentType: 'image/png' },
+    });
+
+    if (response.status !== 200) {
+        throw new Error('Arranging the scenario failed: ' + response.text);
+    }
+
+    return response.body;
+}
+
 describe('GET /api/tags', () => {
     it('lists tags by name with their book counts, unused ones included', async () => {
         const fantasy = await tag('Fantasy');
@@ -55,9 +86,31 @@ describe('GET /api/tags', () => {
 
         expect(response.status).toBe(200);
         expect(response.body).toEqual([
-            { id: fantasy.id, name: 'Fantasy', bookCount: 1 },
-            { id: explore.id, name: 'To explore', bookCount: 0 },
+            { id: fantasy.id, name: 'Fantasy', bookCount: 1, previews: [] },
+            { id: explore.id, name: 'To explore', bookCount: 0, previews: [] },
         ]);
+    });
+    it('previews the covers of the three books added last, leaving out books without one', async () => {
+        const fantasy = await tag('Fantasy');
+
+        await withCover(await titled('Dune', fantasy.id));
+        const second = await withCover(await titled('The Hobbit', fantasy.id));
+        const third = await withCover(await titled('A Wizard of Earthsea', fantasy.id));
+
+        await titled('Mistborn', fantasy.id);
+        const fifth = await withCover(await titled('Piranesi', fantasy.id));
+        const client = await app.authenticatedClient(guest);
+
+        const response = await client.call<TagDto[]>('/tags');
+
+        expect(response.status).toBe(200);
+        expect(response.body[0]?.previews).toEqual(
+            [fifth, third, second].map((book) => ({
+                id: book.id,
+                title: book.title,
+                updatedAt: book.updatedAt,
+            })),
+        );
     });
     it('keeps the tags whose name contains the search, ignoring case and accents', async () => {
         await tag('Médiéval');
@@ -84,7 +137,12 @@ describe('POST /api/tags', () => {
         const response = await client.call<TagDto>('/tags', 'POST', { name: ' To explore ' });
 
         expect(response.status).toBe(201);
-        expect(response.body).toEqual({ id: expect.any(String), name: 'To explore', bookCount: 0 });
+        expect(response.body).toEqual({
+            id: expect.any(String),
+            name: 'To explore',
+            bookCount: 0,
+            previews: [],
+        });
         expect(await app.dependencies.audit.entries()).toContainEqual(
             expect.objectContaining({ category: 'tag.created', subjectId: response.body.id }),
         );
@@ -136,7 +194,12 @@ describe('PATCH /api/tags/:id', () => {
         });
 
         expect(response.status).toBe(200);
-        expect(response.body).toEqual({ id: fantasy.id, name: 'High fantasy', bookCount: 1 });
+        expect(response.body).toEqual({
+            id: fantasy.id,
+            name: 'High fantasy',
+            bookCount: 1,
+            previews: [],
+        });
         expect(await app.dependencies.library.tags(book.id)).toEqual(['High fantasy']);
         expect(await app.dependencies.audit.entries()).toContainEqual(
             expect.objectContaining({

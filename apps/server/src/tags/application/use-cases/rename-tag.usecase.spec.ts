@@ -5,7 +5,6 @@ import { RenameTag } from './rename-tag.usecase.js';
 function subject(current: ReturnType<typeof TagDoubles.labels>) {
     return new RenameTag(
         current.tags,
-        current.store,
         current.loader,
         current.naming,
         current.viewer,
@@ -15,15 +14,21 @@ function subject(current: ReturnType<typeof TagDoubles.labels>) {
 }
 
 describe('RenameTag', () => {
-    it('renames the tag, keeping its books', async () => {
+    it('renames the tag, keeping its books and their covers', async () => {
         const current = TagDoubles.labels();
         const tag = await TagDoubles.tagged(current, 'Fantasy');
 
         await TagDoubles.labelled(current, 'dune', tag);
+        TagDoubles.covered(current, 'dune', 'Dune', '2026-02-01T00:00:00.000Z');
 
         const result = await subject(current).execute(owner, tag.id, 'High fantasy');
 
-        expect(result).toEqual({ id: tag.id, name: 'High fantasy', bookCount: 1 });
+        expect(result).toEqual({
+            id: tag.id,
+            name: 'High fantasy',
+            bookCount: 1,
+            previews: [{ id: 'dune', title: 'Dune', updatedAt: '2026-02-01T00:00:00.000Z' }],
+        });
         expect(current.store.links.get('dune')).toEqual([tag.id]);
     });
     it('records the previous and new names', async () => {

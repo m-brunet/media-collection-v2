@@ -15,9 +15,9 @@ afterEach(() => {
 });
 
 const tags: TagDto[] = [
-    { id: 'adventure', name: 'Adventure', bookCount: 3 },
-    { id: 'fantasy', name: 'Fantasy', bookCount: 5 },
-    { id: 'medieval', name: 'Medieval', bookCount: 2 },
+    { id: 'adventure', name: 'Adventure', bookCount: 3, previews: [] },
+    { id: 'fantasy', name: 'Fantasy', bookCount: 5, previews: [] },
+    { id: 'medieval', name: 'Medieval', bookCount: 2, previews: [] },
 ];
 
 function api(role: 'owner' | 'guest' = 'owner') {
@@ -31,7 +31,15 @@ function api(role: 'owner' | 'guest' = 'owner') {
                     id: 'oak',
                     name: 'Oak bookcase',
                     bookCount: 2,
-                    shelves: [{ id: 's3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 2 }],
+                    shelves: [
+                        {
+                            id: 's3',
+                            bookcaseId: 'oak',
+                            name: 'Shelf 3',
+                            bookCount: 2,
+                            previews: [],
+                        },
+                    ],
                 },
             ],
         }))

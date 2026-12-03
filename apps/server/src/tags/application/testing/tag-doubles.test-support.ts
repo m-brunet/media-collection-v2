@@ -1,5 +1,7 @@
 import type { BookTagStore } from '../ports/driven/book-tag-store.interface.js';
+import type { TagPreviewReader } from '../ports/driven/tag-preview-reader.interface.js';
 import type { TagRepository } from '../ports/driven/tag-repository.interface.js';
+import type { TagPreviewView } from '../tag-views.js';
 import { BookTagAssignment } from '../services/book-tag-assignment.service.js';
 import { TagLoader } from '../services/tag-loader.service.js';
 import { TagNaming } from '../services/tag-naming.service.js';
@@ -33,6 +35,41 @@ export class MemoryBookTags implements BookTagStore {
         }
 
         return counts;
+    }
+}
+
+export interface CoveredBook {
+    title: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export class MemoryTagPreviews implements TagPreviewReader {
+    readonly covered = new Map<string, CoveredBook>();
+
+    constructor(private readonly store: MemoryBookTags) {}
+
+    async latestCovers(perTag: number): Promise<Map<string, TagPreviewView[]>> {
+        const previews = new Map<string, TagPreviewView[]>();
+        const latest = [...this.covered.entries()].sort(
+            ([firstId, first], [secondId, second]) =>
+                second.createdAt.localeCompare(first.createdAt) || secondId.localeCompare(firstId),
+        );
+
+        for (const [bookId, book] of latest) {
+            for (const tagId of this.store.links.get(bookId) ?? []) {
+                const shown = previews.get(tagId) ?? [];
+
+                if (shown.length < perTag) {
+                    previews.set(tagId, [
+                        ...shown,
+                        { id: bookId, title: book.title, updatedAt: book.updatedAt },
+                    ]);
+                }
+            }
+        }
+
+        return previews;
     }
 }
 
@@ -87,6 +124,7 @@ export class TagDoubles {
     static labels() {
         const store = new MemoryBookTags();
         const tags = new MemoryTags(store);
+        const previews = new MemoryTagPreviews(store);
         const trail = new MemoryAuditTrail();
         const loader = new TagLoader(tags);
         let counter = 0;
@@ -96,12 +134,13 @@ export class TagDoubles {
         return {
             tags,
             store,
+            previews,
             trail,
             loader,
             ids,
             clock,
             naming: new TagNaming(tags),
-            viewer: new TagViewer(),
+            viewer: new TagViewer(store, previews),
             operations: AuditDoubles.auditedOperation(trail),
             assignment: new BookTagAssignment(tags, store, loader, ids, clock),
         };
@@ -118,6 +157,15 @@ export class TagDoubles {
         await current.tags.create(tag);
 
         return tag;
+    }
+
+    static covered(
+        current: ReturnType<typeof TagDoubles.labels>,
+        bookId: string,
+        title: string,
+        createdAt: string,
+    ) {
+        current.previews.covered.set(bookId, { title, createdAt, updatedAt: createdAt });
     }
 
     static async labelled(

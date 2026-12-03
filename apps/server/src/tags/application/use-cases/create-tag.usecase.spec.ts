@@ -19,7 +19,7 @@ describe('CreateTag', () => {
 
         const result = await subject(current).execute(owner, ' To explore ');
 
-        expect(result).toEqual({ id: 'tag-1', name: 'To explore', bookCount: 0 });
+        expect(result).toEqual({ id: 'tag-1', name: 'To explore', bookCount: 0, previews: [] });
     });
     it('records the creation', async () => {
         const current = TagDoubles.labels();

@@ -665,7 +665,9 @@ describe('Tags', () => {
         await page.getByRole('heading', { name: 'Book saved' }).waitFor();
         const tags = (await admin.call<TagDto[]>('/tags')).body;
 
-        expect(tags).toEqual([{ id: expect.any(String), name: 'Science-fiction', bookCount: 1 }]);
+        expect(tags).toEqual([
+            { id: expect.any(String), name: 'Science-fiction', bookCount: 1, previews: [] },
+        ]);
     });
 
     it('renames a tag on every linked book', async () => {
@@ -674,7 +676,8 @@ describe('Tags', () => {
         const page = await signedIn('camille');
 
         await page.getByRole('link', { name: 'Tags' }).click();
-        await page.getByRole('button', { name: 'Rename Fantasy' }).click();
+        await page.getByRole('button', { name: 'Actions for Fantasy' }).click();
+        await page.getByRole('menuitem', { name: 'Rename' }).click();
         await page.getByLabel(/Tag name/).fill('High fantasy');
 
         await page.getByRole('button', { name: 'Save tag' }).click();
@@ -692,7 +695,8 @@ describe('Tags', () => {
         const page = await signedIn('camille');
 
         await page.getByRole('link', { name: 'Tags' }).click();
-        await page.getByRole('button', { name: 'Delete Medieval' }).click();
+        await page.getByRole('button', { name: 'Actions for Medieval' }).click();
+        await page.getByRole('menuitem', { name: 'Delete' }).click();
         await page
             .getByText('This removes the tag from 1 book. The book itself will be kept.')
             .waitFor();
@@ -714,7 +718,7 @@ describe('Tags', () => {
 
         await page.getByText('Saved', { exact: true }).waitFor();
         expect((await admin.call<TagDto[]>('/tags')).body).toEqual([
-            { id: tag.id, name: 'To explore', bookCount: 0 },
+            { id: tag.id, name: 'To explore', bookCount: 0, previews: [] },
         ]);
     });
 });
