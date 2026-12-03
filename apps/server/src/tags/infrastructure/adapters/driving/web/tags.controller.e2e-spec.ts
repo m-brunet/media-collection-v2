@@ -43,7 +43,7 @@ async function tagged(...tagIds: string[]) {
     return response.body;
 }
 
-async function titled(title: string, tagId: string, collection: string | null = null) {
+async function titled(title: string, tagId: string | string[], collection: string | null = null) {
     const client = await app.authenticatedClient(owner);
 
     app.advance(60_000);
@@ -54,7 +54,7 @@ async function titled(title: string, tagId: string, collection: string | null = 
             title,
             isbn: null,
             noIsbn: true,
-            tags: [{ id: tagId }],
+            tags: [tagId].flat().map((id) => ({ id })),
             collection: collection
                 ? { collection: { name: collection }, volumeFrom: 1, volumeTo: 1 }
                 : null,
@@ -139,6 +139,25 @@ describe('GET /api/tags', () => {
             darkness.id,
             daughter.id,
             silverthorn.id,
+        ]);
+    });
+    it('previews books with other tags before repeating the same combination', async () => {
+        const darkness = await tag('World of Darkness');
+        const vampire = await tag('Vampire The Masquerade');
+        const rulebook = await withCover(await titled('World of Darkness', darkness.id));
+
+        const camarilla = await withCover(await titled('Camarilla', [darkness.id, vampire.id]));
+        const anarch = await withCover(await titled('Anarch', [darkness.id, vampire.id]));
+        const players = await withCover(await titled('Players Guide', [darkness.id, vampire.id]));
+        const client = await app.authenticatedClient(guest);
+
+        const response = await client.call<TagDto[]>('/tags');
+
+        expect(
+            response.body.map((value) => [value.name, value.previews.map((book) => book.id)]),
+        ).toEqual([
+            ['Vampire The Masquerade', [players.id, anarch.id, camarilla.id]],
+            ['World of Darkness', [players.id, rulebook.id, anarch.id]],
         ]);
     });
     it('keeps the tags whose name contains the search, ignoring case and accents', async () => {

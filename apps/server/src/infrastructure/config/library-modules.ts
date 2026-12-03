@@ -24,7 +24,7 @@ import { KyselyBookShelfStore } from '../../locations/infrastructure/adapters/dr
 import { KyselyBookcaseSpineReader } from '../../locations/infrastructure/adapters/driven/persistence/kysely-bookcase-spine-reader.adapter.js';
 import { KyselyTagRepository } from '../../tags/infrastructure/adapters/driven/persistence/kysely-tag.repository.js';
 import { KyselyBookTagStore } from '../../tags/infrastructure/adapters/driven/persistence/kysely-book-tag-store.adapter.js';
-import { KyselyTagPreviewReader } from '../../tags/infrastructure/adapters/driven/persistence/kysely-tag-preview-reader.adapter.js';
+import { KyselyTagCoverCandidates } from '../../tags/infrastructure/adapters/driven/persistence/kysely-tag-cover-candidates.adapter.js';
 import { KyselyCollectionRepository } from '../../collections/infrastructure/adapters/driven/persistence/kysely-collection.repository.js';
 import { KyselyCollectionMemberStore } from '../../collections/infrastructure/adapters/driven/persistence/kysely-collection-member-store.adapter.js';
 import { KyselyBookRepository } from '../../books/infrastructure/adapters/driven/persistence/kysely-book.repository.js';
@@ -126,7 +126,7 @@ export class LibraryModules {
             TagsModule.register({
                 tags,
                 store: bookTags,
-                previews: new KyselyTagPreviewReader(connections),
+                covers: new KyselyTagCoverCandidates(connections),
                 ids,
                 clock,
                 operations,
