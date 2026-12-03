@@ -107,7 +107,7 @@ it('previews a collection with the covers it was given, outside the link name', 
     );
 });
 
-it('shows no cover for a collection without previews', async () => {
+it('shows a missing cover placeholder for a collection without previews', async () => {
     new FakeApi().signedIn(account()).on('GET /collections', listing([summary()]));
 
     show();
@@ -115,6 +115,19 @@ it('shows no cover for a collection without previews', async () => {
     const batman = await screen.findByRole('link', { name: /Batman/ });
 
     expect(within(batman).queryAllByRole('img', { hidden: true })).toEqual([]);
+    expect(batman).toHaveTextContent('No cover');
+});
+
+it('puts the name above the covers and the counts under them', async () => {
+    new FakeApi().signedIn(account()).on('GET /collections', listing([summary()]));
+
+    show();
+
+    const batman = await screen.findByRole('link', { name: /Batman/ });
+
+    expect(batman).toHaveTextContent(
+        /^Batman.*No cover.*Comics.*4 \/ 12 volumes Owned.*8 missing · Unfinished$/,
+    );
 });
 
 it('invites an Owner to add a book when no collection exists', async () => {
@@ -336,7 +349,7 @@ it('shows the Dropped label on the card of a dropped collection', async () => {
     const batman = await screen.findByRole('link', { name: /Batman/ });
 
     expect(batman).toHaveTextContent('Dropped');
-    expect(within(batman).getByText('Dropped')).toHaveClass('collection-card__status--dropped');
+    expect(batman).toHaveClass('collection-card--dropped');
 });
 
 it('asks only for the dropped collections with the advanced Dropped filter', async () => {

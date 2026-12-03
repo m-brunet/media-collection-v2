@@ -30,6 +30,25 @@ interface Listing {
     items: CollectionSummaryDto[];
 }
 
+function CollectionCovers({ collection }: { collection: CollectionSummaryDto }) {
+    return (
+        <div className="cover-fan" aria-hidden="true">
+            {collection.previews.length === 0 ? (
+                <BookCover src={null} title={collection.name} size="small" />
+            ) : (
+                collection.previews.map((preview) => (
+                    <BookCover
+                        key={preview.id}
+                        src={BookFormat.cover(preview.id, preview.updatedAt)}
+                        title={preview.title}
+                        size="small"
+                    />
+                ))
+            )}
+        </div>
+    );
+}
+
 function CollectionCard({ collection }: { collection: CollectionSummaryDto }) {
     const { t } = useI18n();
     const message = CollectionFormat.status(collection);
@@ -39,50 +58,21 @@ function CollectionCard({ collection }: { collection: CollectionSummaryDto }) {
         owned: collection.ownedCount,
         expected: collection.expectedCount,
     });
+    const modifier =
+        collection.status === 'unfinished' ? '' : ' collection-card--' + collection.status;
 
     return (
         <li>
             <Link
                 to={'/collections/' + collection.id}
-                className="collection-card"
+                className={'collection-card' + modifier}
                 aria-label={[collection.name, category, owned, status].join(', ')}
             >
-                <div className="collection-card__identity">
-                    <span className="collection-card__title">
-                        <span className="collection-card__name">{collection.name}</span>
-                        <span className="collection-card__category">{category}</span>
-                    </span>
-                    <span className="collection-card__open">
-                        {t('collections.open')} <span aria-hidden="true">→</span>
-                    </span>
-                </div>
-                <div className="collection-card__coverage">
-                    {collection.previews.length > 0 && (
-                        <div className="collection-card__covers" aria-hidden="true">
-                            {collection.previews.map((preview) => (
-                                <BookCover
-                                    key={preview.id}
-                                    src={BookFormat.cover(preview.id, preview.updatedAt)}
-                                    title={preview.title}
-                                    size="small"
-                                />
-                            ))}
-                        </div>
-                    )}
-                    <div className="collection-card__counts">
-                        <span className="collection-card__owned">{owned}</span>
-                        <span
-                            className={
-                                'collection-card__status' +
-                                (collection.status === 'unfinished'
-                                    ? ''
-                                    : ' collection-card__status--' + collection.status)
-                            }
-                        >
-                            {status}
-                        </span>
-                    </div>
-                </div>
+                <span className="collection-card__name">{collection.name}</span>
+                <CollectionCovers collection={collection} />
+                <span className="collection-card__category">{category}</span>
+                <span className="collection-card__owned">{owned}</span>
+                <span className="collection-card__status">{status}</span>
             </Link>
         </li>
     );
