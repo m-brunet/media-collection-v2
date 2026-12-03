@@ -923,17 +923,17 @@ button.book-card--batch:disabled {
 }
 
 .collection-card .cover-fan {
-    height: 197px;
+    height: 214px;
     padding-top: var(--space-5);
 }
 
 .collection-card .cover-fan .book-cover {
-    width: 107px;
+    width: 119px;
     max-width: none;
 }
 
 .collection-card .cover-fan .book-cover + .book-cover {
-    margin-left: -38px;
+    margin-left: -56px;
 }
 
 .collection-card:focus-visible {
