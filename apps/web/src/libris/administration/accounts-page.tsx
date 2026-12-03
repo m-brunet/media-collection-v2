@@ -11,6 +11,7 @@ import { useAction } from '../../shared/use-action';
 import type { Feedback } from '../../shared/use-action';
 import { AccountStatusDialog } from './account-status-dialog';
 import { CreateAccountDialog } from './create-account-dialog';
+import { DeleteAccountDialog } from './delete-account-dialog';
 import { ResetPasswordDialog } from './reset-password-dialog';
 import { DataResetDialog } from './data-reset-dialog';
 import { KeptCoversPanel } from './kept-covers-panel';
@@ -21,6 +22,7 @@ export function AccountsPage() {
     const [creating, setCreating] = useState(false);
     const [resetting, setResetting] = useState<AccountSummary | null>(null);
     const [changing, setChanging] = useState<AccountSummary | null>(null);
+    const [deleting, setDeleting] = useState<AccountSummary | null>(null);
     const [result, setResult] = useState<Feedback | null>(null);
     const [resettingData, setResettingData] = useState(false);
     const load = useAction();
@@ -85,7 +87,14 @@ export function AccountsPage() {
                                             <td>{account.username}</td>
                                             <td>{t(RoleLabel.name(account.role))}</td>
                                             <td>
-                                                <span className="tag">
+                                                <span
+                                                    className={
+                                                        account.active &&
+                                                        !account.mustChangePassword
+                                                            ? 'tag tag--accent'
+                                                            : 'tag'
+                                                    }
+                                                >
                                                     {t(
                                                         !account.active
                                                             ? 'accounts.deactivated'
@@ -136,6 +145,22 @@ export function AccountsPage() {
                                                                 : 'accounts.reactivate',
                                                         )}
                                                     </Button>
+                                                    {!account.active && (
+                                                        <Button
+                                                            variant="danger"
+                                                            onClick={() => {
+                                                                setResult(null);
+                                                                setDeleting(account);
+                                                            }}
+                                                            aria-label={
+                                                                t('accounts.delete') +
+                                                                ' · ' +
+                                                                account.username
+                                                            }
+                                                        >
+                                                            {t('accounts.delete')}
+                                                        </Button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
@@ -212,6 +237,20 @@ export function AccountsPage() {
                                 : 'accounts.deactivatedDone',
                             { username: account.username },
                         ),
+                    });
+                }}
+            />
+            <DeleteAccountDialog
+                account={deleting}
+                onClose={() => setDeleting(null)}
+                onDeleted={(deleted) => {
+                    setAccounts((current) =>
+                        (current ?? []).filter((account) => account.id !== deleted.id),
+                    );
+                    setDeleting(null);
+                    setResult({
+                        tone: 'success',
+                        text: t('accounts.deletedDone', { username: deleted.username }),
                     });
                 }}
             />

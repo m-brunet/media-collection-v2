@@ -170,6 +170,22 @@ it('shows the exact time and the acting account on hover', async () => {
     expect(within(details).getByText('Performed by camille')).toBeVisible();
 });
 
+it('names a deleted acting account as a deleted user', async () => {
+    new FakeApi().signedIn(account()).on('GET /activity', () => ({
+        status: 200,
+        body: page([entry('o1', { actor: null })]),
+    }));
+    show();
+    await screen.findByText('You added The Overstory');
+    const time = document.querySelector('time')!;
+
+    await userEvent.hover(time);
+
+    expect(
+        within(screen.getByRole('tooltip')).getByText('Performed by a deleted user'),
+    ).toBeVisible();
+});
+
 it('shows the exact details on keyboard focus', async () => {
     new FakeApi().signedIn(account()).on('GET /activity', () => ({
         status: 200,

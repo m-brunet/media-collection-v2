@@ -208,6 +208,31 @@ it('refuses to reactivate an active account', () => {
 
     expect(operation).toThrow(expect.objectContaining({ reason: 'already-active' }));
 });
+it('allows deleting a deactivated account', () => {
+    const user = new User({ ...state, role: 'owner', active: false });
+
+    const operation = () => user.ensureDeletable();
+
+    expect(operation).not.toThrow();
+});
+it('refuses to delete an active account', () => {
+    const user = new User({ ...state, role: 'guest' });
+
+    const operation = () => user.ensureDeletable();
+
+    expect(operation).toThrow(
+        expect.objectContaining({ code: 'conflict', reason: 'still-active' }),
+    );
+});
+it('refuses to delete the protected administrator', () => {
+    const user = new User({ ...state, active: false });
+
+    const operation = () => user.ensureDeletable();
+
+    expect(operation).toThrow(
+        expect.objectContaining({ code: 'forbidden', reason: 'protected-administrator' }),
+    );
+});
 it('identifies the protected administrator', () => {
     const user = new User(state);
 

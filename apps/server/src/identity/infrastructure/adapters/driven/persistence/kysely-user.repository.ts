@@ -66,6 +66,23 @@ export class KyselyUserRepository implements UserRepository {
         }
     }
 
+    async remove(user: User, expectedVersion: number): Promise<void> {
+        const result = await this.db
+            .deleteFrom('users')
+            .where('id', '=', user.actor.id)
+            .where('token_version', '=', expectedVersion)
+            .where('active', '=', 0)
+            .executeTakeFirst();
+
+        if (result.numDeletedRows === 0n) {
+            throw new Failure(
+                'conflict',
+                'The account changed during this request. Reload and try again.',
+                'account-changed',
+            );
+        }
+    }
+
     private map(row: DatabaseSchema['users']): User {
         return new User({
             id: row.id,

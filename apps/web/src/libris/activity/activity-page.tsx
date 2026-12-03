@@ -101,11 +101,11 @@ function EntryTime({ entry, relative }: { entry: ActivityEntryDto; relative: str
             <span role="tooltip" id={id} className="activity-time__details" hidden={!open}>
                 <span className="activity-time__label">{relative}</span>
                 <span className="activity-time__moment">{dates.exact(entry.occurredAt)}</span>
-                {entry.actor && (
-                    <span className="activity-time__actor">
-                        {t('activity.performedBy', { actor: entry.actor })}
-                    </span>
-                )}
+                <span className="activity-time__actor">
+                    {entry.actor
+                        ? t('activity.performedBy', { actor: entry.actor })
+                        : t('activity.performedByDeletedUser')}
+                </span>
             </span>
         </span>
     );

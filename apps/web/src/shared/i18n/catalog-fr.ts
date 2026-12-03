@@ -444,6 +444,7 @@ export const fr = {
     'reason.accountMissing': 'Ce compte n’existe plus.',
     'reason.alreadyActive': 'Ce compte est déjà actif.',
     'reason.alreadyInactive': 'Ce compte est déjà désactivé.',
+    'reason.stillActive': 'Désactivez ce compte avant de le supprimer.',
     'reason.accountChanged': 'Ce compte a changé entre-temps. Rechargez la page puis réessayez.',
     'reason.roleRequired': 'Choisissez Propriétaire ou Invité.',
     'reason.portsIdentical': 'HTTP et HTTPS doivent utiliser des ports différents.',
@@ -485,8 +486,9 @@ export const fr = {
     'accounts.resetPassword': 'Réinitialiser le mot de passe',
     'accounts.deactivate': 'Désactiver',
     'accounts.reactivate': 'Réactiver',
+    'accounts.delete': 'Supprimer',
     'accounts.lifecycleHint':
-        'La désactivation déconnecte le compte, conserve ses données privées et réserve son nom d’utilisateur.',
+        'La désactivation déconnecte le compte, conserve ses données privées et réserve son nom d’utilisateur. Un compte désactivé peut ensuite être supprimé définitivement.',
     'keptCovers.label': 'Couvertures conservées',
     'keptCovers.none':
         'Aucune couverture n’est conservée. Les couvertures des livres supprimés, et celles retirées d’un livre, sont conservées ici sous leur ISBN.',
@@ -533,6 +535,12 @@ export const fr = {
     'accounts.reactivateBody':
         '{username} pourra de nouveau se connecter avec le même rôle ({role}) et ses données personnelles.',
     'accounts.reactivatedDone': 'Compte {username} réactivé.',
+    'accounts.deleteTitle': 'Supprimer {username} ?',
+    'accounts.deleteBody':
+        '{username} est supprimé définitivement. Le nom d’utilisateur redevient libre pour un nouveau compte, et l’historique affiche « un utilisateur supprimé » pour ses actions.',
+    'accounts.deleteOwnerData': 'Ses statuts de lecture et ses notes privées sont aussi supprimés.',
+    'accounts.deleteIrreversible': 'Cette action est irréversible.',
+    'accounts.deletedDone': 'Compte {username} supprimé.',
     'denied.title': 'Cette page n’est pas disponible',
     'denied.body':
         'Votre compte ne peut pas utiliser cette page. Les paramètres de votre compte restent disponibles.',
@@ -1661,6 +1669,7 @@ export const fr = {
     'activity.listLabel': 'Activité partagée, la plus récente d’abord',
     'activity.justNow': 'à l’instant',
     'activity.performedBy': 'Effectué par {actor}',
+    'activity.performedByDeletedUser': 'Effectué par un utilisateur supprimé',
     'activity.aBook': 'un livre',
     'activity.bookAdded': 'Vous avez ajouté {title}',
     'activity.bookUpdated': 'Vous avez modifié {title}',

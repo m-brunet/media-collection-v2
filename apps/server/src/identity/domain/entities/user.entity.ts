@@ -120,6 +120,18 @@ export class User {
         this.state.active = true;
     }
 
+    ensureDeletable(): void {
+        this.ensureManageable();
+
+        if (this.state.active) {
+            throw new Failure(
+                'conflict',
+                'Deactivate this account before deleting it.',
+                'still-active',
+            );
+        }
+    }
+
     ensureManageable(): void {
         if (this.isProtectedAdministrator) {
             throw new Failure(

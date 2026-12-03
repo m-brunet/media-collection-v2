@@ -58,6 +58,16 @@ export class MemoryUsers implements UserRepository {
 
         this.users.set(user.actor.id, new User(user.snapshot));
     }
+
+    async remove(user: User, expectedVersion: number): Promise<void> {
+        const stored = this.users.get(user.actor.id);
+
+        if (stored?.snapshot.tokenVersion !== expectedVersion || stored.isActive) {
+            throw new Failure('conflict', 'Stale account');
+        }
+
+        this.users.delete(user.actor.id);
+    }
 }
 
 export const passwords: PasswordHasher = {

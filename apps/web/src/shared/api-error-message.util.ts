@@ -18,6 +18,7 @@ export class ApiErrorMessage {
         'account-missing': 'reason.accountMissing',
         'already-active': 'reason.alreadyActive',
         'already-inactive': 'reason.alreadyInactive',
+        'still-active': 'reason.stillActive',
         'account-changed': 'reason.accountChanged',
         'role-required': 'reason.roleRequired',
         'ports-identical': 'reason.portsIdentical',

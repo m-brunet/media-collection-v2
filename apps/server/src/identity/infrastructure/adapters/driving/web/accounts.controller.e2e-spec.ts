@@ -342,3 +342,88 @@ describe('POST /api/users/:id/reactivation', () => {
         expect(response.status).toBe(403);
     });
 });
+
+describe('DELETE /api/users/:id', () => {
+    it('deletes a deactivated account', async () => {
+        const client = await app.authenticatedClient(admin);
+
+        const response = await client.call('/users/' + former.id, 'DELETE');
+
+        expect(response.status).toBe(204);
+        expect(await app.dependencies.users.findById(former.id)).toBeNull();
+    });
+    it('releases the username of the deleted account', async () => {
+        const client = await app.authenticatedClient(admin);
+        const input = { username: 'robin', password: 'temporary-password', role: 'guest' };
+
+        await client.call('/users/' + former.id, 'DELETE');
+
+        const response = await client.call<AccountSummary>('/users', 'POST', input);
+
+        expect(response.status).toBe(201);
+    });
+    it('records the deletion in the audit log', async () => {
+        const client = await app.authenticatedClient(admin);
+
+        await client.call('/users/' + former.id, 'DELETE');
+
+        expect(await app.dependencies.audit.entries()).toContainEqual(
+            expect.objectContaining({
+                category: 'account.deleted',
+                outcome: 'successful',
+                actorId: admin.id,
+                subjectId: former.id,
+                before: expect.objectContaining({ username: 'robin' }),
+            }),
+        );
+    });
+    it('refuses to delete an active account', async () => {
+        const client = await app.authenticatedClient(admin);
+
+        const response = await client.call('/users/' + guest.id, 'DELETE');
+
+        expect(response.status).toBe(409);
+        expect(response.body.reason).toBe('still-active');
+        expect(await app.dependencies.users.findById(guest.id)).not.toBeNull();
+    });
+    it('refuses to delete the protected administrator', async () => {
+        const client = await app.authenticatedClient(admin);
+
+        const response = await client.call('/users/' + admin.id, 'DELETE');
+
+        expect(response.status).toBe(403);
+        expect(response.body.reason).toBe('protected-administrator');
+    });
+    it('reports an unknown account', async () => {
+        const client = await app.authenticatedClient(admin);
+        const missing = '00000000-0000-4000-8000-000000000000';
+
+        const response = await client.call('/users/' + missing, 'DELETE');
+
+        expect(response.status).toBe(404);
+    });
+    it('rejects an invalid account identifier', async () => {
+        const client = await app.authenticatedClient(admin);
+
+        const response = await client.call('/users/not-an-id', 'DELETE');
+
+        expect(response.status).toBe(400);
+    });
+    it('rejects an Owner', async () => {
+        const client = await app.authenticatedClient(owner);
+
+        const response = await client.call('/users/' + former.id, 'DELETE');
+
+        expect(response.status).toBe(403);
+        expect(await app.dependencies.users.findById(former.id)).not.toBeNull();
+    });
+    it('rejects missing CSRF protection', async () => {
+        const client = await app.authenticatedClient(admin);
+
+        const response = await client.call('/users/' + former.id, 'DELETE', undefined, {
+            csrf: false,
+        });
+
+        expect(response.status).toBe(403);
+    });
+});

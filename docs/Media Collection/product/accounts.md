@@ -22,11 +22,13 @@ Each user may independently choose English or French without changing other user
 
 Task 6 clarification: Guests cannot access the mobile interface, including shopping. Their approved desktop read access and self-account management remain unchanged. Mobile is for Owners/Admin only.
 
-## Deactivation and reactivation
+## Deactivation, reactivation and deletion
 
-Only Admin may deactivate an account; Owners/Guests cannot deactivate themselves. Deletion deactivates rather than removes the user record. End its existing sessions immediately and prevent further login. Retain the record indefinitely for audit attribution. Its username remains reserved, so a different account cannot take it while the account is deactivated. The protected Admin cannot be deactivated.
+Only Admin may deactivate an account; Owners/Guests cannot deactivate themselves. Deactivation keeps the user record. End its existing sessions immediately and prevent further login. Keep the record for audit attribution as long as the account stays deactivated. Its username remains reserved, so a different account cannot take it while the account is deactivated. The protected Admin cannot be deactivated.
 
 Admin may reactivate an account with its original fixed role. Retain its reading statuses and private notes so it regains its own access; reactivation must not make notes readable by another account. Guests still have no reading/notes interface. There are no role-transition workflows.
+
+Admin may then delete a deactivated Owner or Guest account for good; an active account must be deactivated first, and the protected Admin cannot be deleted. User management offers Delete only on deactivated accounts and asks for confirmation, saying the deletion cannot be undone and, for an Owner, that their reading statuses and private notes are deleted too. Deletion removes the user record with its reading statuses, private notes and pending phone sign-in codes, and releases the username for a new account. Audit records the account performed stay, without their actor: Activity timestamp details show "Performed by a deleted user" for them. The deletion itself is recorded with the deleted account's username and role. (Decided by the user on 2026-12-03.)
 
 The authenticated data reset in Admin settings is the explicit retention exception: remove all other users and their data along with library/audit/loan data, keeping the first Admin's current username/password. There is no pre-login factory reset that deletes Admin or returns the installation to first-user setup.
 
@@ -38,7 +40,7 @@ A new Owner starts with every existing book Not read. Newly added books start No
 
 ## Username changes and reuse
 
-An active user may rename their account. The released name may be reused by another account; deactivated accounts' current names remain reserved. Audit actor references, loan actions, reading state, and private notes stay with the original account identity, never with the text of its former username. Activity timestamp details continue to show the acting account's current username, not the new holder of a released name.
+An active user may rename their account. The released name may be reused by another account; deactivated accounts' current names remain reserved; a deleted account's name is released. Audit actor references, loan actions, reading state, and private notes stay with the original account identity, never with the text of its former username. Activity timestamp details continue to show the acting account's current username, not the new holder of a released name.
 
 Product consequence: people may remember an old name differently from the current attribution. This is an accepted direction for reuse, not a requirement for historical display-name snapshots or user merging. Informing users of a rename in the appropriate existing account/audit experience must not expose private note contents.
 
@@ -60,10 +62,11 @@ Task 7 adds manual backup and restore beside recovery in local pre-login Electro
 6. Protected Admin attempts self-deactivation/deletion/demotion: blocked. Self username/password changes remain available.
 7. Admin deactivates another account: end all its sessions, block login, retain identity/personal data, and reserve its username.
 8. Admin reactivates that account: original fixed role and personal data remain; other accounts gain no access to its private notes.
-9. An active user renames themselves and another account adopts the released name: attribution and personal data stay with the original identity. Timestamp details use the acting identity's current name.
-10. Create an Owner with books already in the library: all initially Not read for that Owner. Add a book later: Not read independently for each Owner/Admin. Guests see no personal reading or note feature.
-11. Recover Admin credentials before login in local Electron: preserve library/users/data, set the Admin password, and end its existing sessions. External browsers/mobile have no equivalent recovery endpoint.
-12. Reset data from authenticated Admin settings: remove other users and application data while keeping Admin's current username/password. No pre-login erase-all action or Admin deletion is introduced.
+9. Admin deletes another deactivated account after confirming: the account, its reading statuses and private notes are removed, its username can be reused, and its past actions show "Performed by a deleted user". Deleting an active account or the protected Admin is refused.
+10. An active user renames themselves and another account adopts the released name: attribution and personal data stay with the original identity. Timestamp details use the acting identity's current name.
+11. Create an Owner with books already in the library: all initially Not read for that Owner. Add a book later: Not read independently for each Owner/Admin. Guests see no personal reading or note feature.
+12. Recover Admin credentials before login in local Electron: preserve library/users/data, set the Admin password, and end its existing sessions. External browsers/mobile have no equivalent recovery endpoint.
+13. Reset data from authenticated Admin settings: remove other users and application data while keeping Admin's current username/password. No pre-login erase-all action or Admin deletion is introduced.
 
 ## Assigned follow-ups
 

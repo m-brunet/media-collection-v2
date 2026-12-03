@@ -417,6 +417,7 @@ export const en = {
     'reason.accountMissing': 'That account no longer exists.',
     'reason.alreadyActive': 'This account is already active.',
     'reason.alreadyInactive': 'This account is already deactivated.',
+    'reason.stillActive': 'Deactivate this account before deleting it.',
     'reason.accountChanged': 'This account changed in the meantime. Reload and try again.',
     'reason.roleRequired': 'Choose Owner or Guest.',
     'reason.portsIdentical': 'HTTP and HTTPS must use different ports.',
@@ -453,8 +454,9 @@ export const en = {
     'accounts.resetPassword': 'Reset password',
     'accounts.deactivate': 'Deactivate',
     'accounts.reactivate': 'Reactivate',
+    'accounts.delete': 'Delete',
     'accounts.lifecycleHint':
-        'Deactivation signs the account out, keeps its private data and reserves its username.',
+        'Deactivation signs the account out, keeps its private data and reserves its username. A deactivated account can then be deleted for good.',
     'keptCovers.label': 'Kept covers',
     'keptCovers.none':
         'No cover is kept. The covers of deleted books, and covers removed from a book, are kept here under their ISBN.',
@@ -500,6 +502,12 @@ export const en = {
     'accounts.reactivateBody':
         '{username} can sign in again with the same role ({role}) and personal data.',
     'accounts.reactivatedDone': 'Account {username} reactivated.',
+    'accounts.deleteTitle': 'Delete {username}?',
+    'accounts.deleteBody':
+        '{username} is deleted for good. The username becomes free for a new account, and the history shows “a deleted user” for what they did.',
+    'accounts.deleteOwnerData': 'Their reading statuses and private notes are deleted too.',
+    'accounts.deleteIrreversible': 'This cannot be undone.',
+    'accounts.deletedDone': 'Account {username} deleted.',
     'denied.title': 'This page is unavailable',
     'denied.body': 'Your account cannot use this page. Your account settings remain available.',
     'denied.back': 'Back to the library',
@@ -1597,6 +1605,7 @@ export const en = {
     'activity.listLabel': 'Shared activity, newest first',
     'activity.justNow': 'just now',
     'activity.performedBy': 'Performed by {actor}',
+    'activity.performedByDeletedUser': 'Performed by a deleted user',
     'activity.aBook': 'a book',
     'activity.bookAdded': 'You added {title}',
     'activity.bookUpdated': 'You updated {title}',

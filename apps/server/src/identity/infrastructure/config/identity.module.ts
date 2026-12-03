@@ -17,6 +17,7 @@ import { AdministratorPasswordConfirmation } from '../../application/services/ad
 import type { LibraryAdministrator } from '../../../development-data/application/ports/driven/library-administrator.interface.js';
 import { CompleteSetup } from '../../application/use-cases/complete-setup.usecase.js';
 import { DeactivateAccount } from '../../application/use-cases/deactivate-account.usecase.js';
+import { DeleteAccount } from '../../application/use-cases/delete-account.usecase.js';
 import { ReactivateAccount } from '../../application/use-cases/reactivate-account.usecase.js';
 import { ResetPassword } from '../../application/use-cases/reset-password.usecase.js';
 import { SetupStatus } from '../../application/use-cases/setup-status.usecase.js';
@@ -58,6 +59,7 @@ export const IDENTITY_COMPLETE_SETUP = 'IDENTITY_COMPLETE_SETUP';
 export const IDENTITY_RESET_PASSWORD = 'IDENTITY_RESET_PASSWORD';
 export const IDENTITY_DEACTIVATE_ACCOUNT = 'IDENTITY_DEACTIVATE_ACCOUNT';
 export const IDENTITY_REACTIVATE_ACCOUNT = 'IDENTITY_REACTIVATE_ACCOUNT';
+export const IDENTITY_DELETE_ACCOUNT = 'IDENTITY_DELETE_ACCOUNT';
 export const IDENTITY_PAIRING_CODES = 'IDENTITY_PAIRING_CODES';
 export const IDENTITY_PAIRING_SECRETS = 'IDENTITY_PAIRING_SECRETS';
 export const IDENTITY_PAIRING_ADDRESSES = 'IDENTITY_PAIRING_ADDRESSES';
@@ -172,6 +174,19 @@ export class IdentityModule {
                         accounts: ManagedAccountLoader,
                         operations: AuditedOperation,
                     ) => new ReactivateAccount(users, accounts, operations),
+                },
+                {
+                    provide: IDENTITY_DELETE_ACCOUNT,
+                    inject: [
+                        IDENTITY_USER_REPOSITORY,
+                        ManagedAccountLoader,
+                        IDENTITY_AUDITED_OPERATION,
+                    ],
+                    useFactory: (
+                        users: UserRepository,
+                        accounts: ManagedAccountLoader,
+                        operations: AuditedOperation,
+                    ) => new DeleteAccount(users, accounts, operations),
                 },
                 {
                     provide: AccountLoader,
