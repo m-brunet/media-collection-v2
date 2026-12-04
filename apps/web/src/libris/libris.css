@@ -3588,20 +3588,18 @@ a.tag-card__body:hover .tag-card__name {
         );
 }
 
-.display-case::before {
+.display-case__glass {
     position: absolute;
-    inset: 0;
+    top: 0;
+    bottom: 0;
     z-index: 3;
-    background: linear-gradient(
-        115deg,
-        transparent 0 30%,
-        rgb(255 255 255 / 5%) 30% 36%,
-        transparent 36% 62%,
-        rgb(255 255 255 / 3.5%) 62% 65%,
-        transparent 65%
-    );
+    background: rgb(255 255 255 / 5%);
     pointer-events: none;
-    content: '';
+    transform: skewX(-25deg);
+}
+
+.display-case__glass--faint {
+    background: rgb(255 255 255 / 3.5%);
 }
 
 .display-case::after {

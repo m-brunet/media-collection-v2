@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { DisplayGlass } from './display-glass.util';
 import { FigurineLayout } from './figurine-layout.util';
 import { useElementSize } from './use-element-width';
 
@@ -20,6 +21,17 @@ function Figurines({ seed, width, height }: { seed: string; width: number; heigh
                     {figurine.shape.solid && <path d={figurine.shape.solid} />}
                     {figurine.shape.cut && <path fillRule="evenodd" d={figurine.shape.cut} />}
                 </svg>
+            ))}
+            {DisplayGlass.reflections(width).map((reflection, index) => (
+                <span
+                    key={'glass-' + index}
+                    className={
+                        reflection.faint
+                            ? 'display-case__glass display-case__glass--faint'
+                            : 'display-case__glass'
+                    }
+                    style={{ left: reflection.x, width: reflection.width }}
+                />
             ))}
         </>
     );
