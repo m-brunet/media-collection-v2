@@ -2144,16 +2144,14 @@ a.tag-card__body:hover .tag-card__name {
 
 .loan-shelf {
     --shelf-columns: 3;
+    --loan-cover-max: 136px;
     display: grid;
-    grid-template-columns: repeat(var(--shelf-columns), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--shelf-columns), minmax(0, var(--loan-cover-max)));
     gap: var(--space-5);
+    justify-content: start;
     margin: 0;
     padding: 0;
     list-style: none;
-}
-
-.receiver-group--wide .loan-shelf {
-    --shelf-columns: 6;
 }
 
 .loan-tile {
@@ -2174,11 +2172,18 @@ a.tag-card__body:hover .tag-card__name {
     max-width: none;
 }
 
-.loan-tile__title,
-.loan-tile__author {
+.loan-tile__title {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.loan-tile__author {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
 }
 
 .loan-tile__book:hover .loan-tile__title {
@@ -2195,7 +2200,8 @@ a.tag-card__body:hover .tag-card__name {
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    margin-top: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-2);
 }
 
 .loan-out {
@@ -2246,10 +2252,6 @@ a.tag-card__body:hover .tag-card__name {
 @media (max-width: 1100px) {
     .loan-shelf {
         --shelf-columns: 2;
-    }
-
-    .receiver-group--wide .loan-shelf {
-        --shelf-columns: 4;
     }
 }
 

@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import type { CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { ActiveLoanDto, ReceiverLoansDto } from '../../../../../packages/contracts/src/http';
 import { BookFormat } from '../../shared/book-form/book-format.util';
@@ -6,10 +8,10 @@ import { Button } from '../../shared/ui/button';
 import { Icon } from '../../shared/ui/icon';
 import { BookCover } from '../books/book-cover';
 import { LoanDuration } from './loan-duration.util';
+import { useElementWidth } from '../locations/use-element-width';
 import { LoanLinks } from './loan-links.util';
+import { LoanShelfLayout } from './loan-shelf-layout.util';
 import { LoanOutPill } from './loan-out-pill';
-
-const shelfCovers = 5;
 
 export function ReceiverShelf({
     group,
@@ -23,14 +25,18 @@ export function ReceiverShelf({
     const { t, dates } = useI18n();
     const navigate = useNavigate();
     const { receiver, loans } = group;
-    const shown = loans.slice(0, shelfCovers);
+    const shelf = useRef<HTMLUListElement>(null);
+    const width = useElementWidth(shelf);
+    const wide = loans.length > 1;
+    const places = LoanShelfLayout.places(width, loans.length);
+    const shown = loans.slice(0, places.covers);
     const hidden = loans.length - shown.length;
     const oldest = LoanDuration.oldest(loans.map((loan) => loan.lentAt));
     const headingId = 'receiver-' + receiver.id;
 
     return (
         <section
-            className={'receiver-group' + (loans.length > 1 ? ' receiver-group--wide' : '')}
+            className={'receiver-group' + (wide ? ' receiver-group--wide' : '')}
             aria-labelledby={headingId}
         >
             <header className="receiver-group__header">
@@ -60,7 +66,12 @@ export function ReceiverShelf({
                     </Button>
                 )}
             </header>
-            <ul className="loan-shelf" aria-label={receiver.name}>
+            <ul
+                ref={shelf}
+                className="loan-shelf"
+                aria-label={receiver.name}
+                style={wide ? ({ '--shelf-columns': places.columns } as CSSProperties) : undefined}
+            >
                 {shown.map((loan) => (
                     <LoanTile
                         key={loan.loanId}
