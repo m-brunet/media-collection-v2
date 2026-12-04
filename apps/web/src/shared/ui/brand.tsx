@@ -12,7 +12,7 @@ export function Brand({
     size?: 'medium' | 'large';
 }) {
     const { t } = useI18n();
-    const markSize = size === 'large' ? 30 : 24;
+    const markSize = size === 'large' ? 45 : 36;
 
     return (
         <div className={'brand brand--' + size}>
