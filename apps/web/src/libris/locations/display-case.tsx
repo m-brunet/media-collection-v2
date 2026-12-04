@@ -5,9 +5,9 @@ import { useElementSize } from './use-element-width';
 function Figurines({ seed, width, height }: { seed: string; width: number; height: number }) {
     return (
         <>
-            {FigurineLayout.place(seed, width, height).map((figurine) => (
+            {FigurineLayout.place(seed, width, height).map((figurine, index) => (
                 <svg
-                    key={figurine.shape.name}
+                    key={index}
                     className="display-case__figurine"
                     viewBox={'0 0 ' + figurine.shape.width + ' ' + figurine.shape.height}
                     width={figurine.width}
