@@ -39,10 +39,38 @@ it('places two or three figurines on a Small shelf', () => {
     expect(Math.max(...counts)).toBeLessThanOrEqual(3);
 });
 
-it('never places the same figurine twice on a shelf', () => {
-    const names = FigurineLayout.place('shelf-a', 420, 84).map((figurine) => figurine.shape.name);
+function largeShelves() {
+    return Array.from({ length: 200 }, (_, index) =>
+        FigurineLayout.place('shelf-' + index, 420, 84).map((figurine) => figurine.shape.name),
+    );
+}
 
-    expect(new Set(names).size).toBe(names.length);
+it('sometimes places the same figurine twice on a shelf', () => {
+    const shelves = largeShelves();
+
+    const repeating = shelves.filter((names) => new Set(names).size < names.length);
+
+    expect(repeating.length).toBeGreaterThan(0);
+});
+
+it('never places the same figurine more than twice on a shelf', () => {
+    const shelves = largeShelves();
+
+    const crowded = shelves.filter((names) =>
+        names.some((name) => names.filter((other) => other === name).length > 2),
+    );
+
+    expect(crowded).toEqual([]);
+});
+
+it('keeps two of the same figurine at least two figurines apart', () => {
+    const shelves = largeShelves();
+
+    const close = shelves.filter((names) =>
+        names.some((name, index) => names.slice(index + 1, index + 3).includes(name)),
+    );
+
+    expect(close).toEqual([]);
 });
 
 it('keeps every figurine inside the shelf without overlapping', () => {
