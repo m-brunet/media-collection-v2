@@ -19,24 +19,24 @@ it('places other figurines for another shelf', () => {
     );
 });
 
-it('places four to six figurines on a Large shelf', () => {
+it('places six to eight figurines on a Large shelf', () => {
     const counts = Array.from(
         { length: 50 },
         (_, index) => FigurineLayout.place('shelf-' + index, 420, 84).length,
     );
 
-    expect(Math.min(...counts)).toBeGreaterThanOrEqual(4);
-    expect(Math.max(...counts)).toBeLessThanOrEqual(6);
+    expect(Math.min(...counts)).toBeGreaterThanOrEqual(6);
+    expect(Math.max(...counts)).toBeLessThanOrEqual(8);
 });
 
-it('places two or three figurines on a Small shelf', () => {
+it('places three or four figurines on a Small shelf', () => {
     const counts = Array.from(
         { length: 50 },
         (_, index) => FigurineLayout.place('shelf-' + index, 210, 84).length,
     );
 
-    expect(Math.min(...counts)).toBeGreaterThanOrEqual(2);
-    expect(Math.max(...counts)).toBeLessThanOrEqual(3);
+    expect(Math.min(...counts)).toBeGreaterThanOrEqual(3);
+    expect(Math.max(...counts)).toBeLessThanOrEqual(4);
 });
 
 function largeShelves() {
