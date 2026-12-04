@@ -1015,6 +1015,22 @@ describe('POST /api/books with a location and tags', () => {
         expect(response.body.reason).toBe('shelf-missing');
         expect(await app.dependencies.library.bookIds()).toEqual([]);
     });
+    it('refuses a display shelf and saves nothing', async () => {
+        const { shelf } = await shelfIn('Oak');
+        const client = await app.authenticatedClient(owner);
+
+        await client.call('/shelves/' + shelf.id, 'PATCH', { display: true });
+
+        const response = await client.call(
+            '/books',
+            'POST',
+            BookInputFixture.of({ shelfId: shelf.id }),
+        );
+
+        expect(response.status).toBe(409);
+        expect(response.body.reason).toBe('shelf-display');
+        expect(await app.dependencies.library.bookIds()).toEqual([]);
+    });
 });
 
 describe('PATCH /api/books/:id/organisation', () => {

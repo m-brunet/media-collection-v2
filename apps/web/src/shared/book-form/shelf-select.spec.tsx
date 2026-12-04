@@ -17,8 +17,8 @@ const bookcases: BookcaseDto[] = [
         size: 'large',
         bookCount: 0,
         shelves: [
-            { id: 'oak-top', bookcaseId: 'oak', name: 'Top', bookCount: 0 },
-            { id: 'oak-low', bookcaseId: 'oak', name: 'Bottom', bookCount: 0 },
+            { id: 'oak-top', bookcaseId: 'oak', name: 'Top', bookCount: 0, display: false },
+            { id: 'oak-low', bookcaseId: 'oak', name: 'Bottom', bookCount: 0, display: false },
         ],
     },
     {
@@ -26,7 +26,9 @@ const bookcases: BookcaseDto[] = [
         name: 'Study',
         size: 'large',
         bookCount: 0,
-        shelves: [{ id: 'study-top', bookcaseId: 'study', name: 'Top', bookCount: 0 }],
+        shelves: [
+            { id: 'study-top', bookcaseId: 'study', name: 'Top', bookCount: 0, display: false },
+        ],
     },
     { id: 'hall', name: 'Hall', size: 'large', bookCount: 0, shelves: [] },
 ];
@@ -105,4 +107,34 @@ it('ties its hint and its error to the field', () => {
     expect(select()).toHaveAccessibleDescription(
         'Choose an existing shelf or leave unassigned. Choose a shelf.',
     );
+});
+
+it('lists a display shelf without letting it be chosen', () => {
+    show(
+        <ShelfSelect
+            bookcases={[
+                {
+                    id: 'oak',
+                    name: 'Oak',
+                    size: 'large',
+                    bookCount: 0,
+                    shelves: [
+                        {
+                            id: 'oak-top',
+                            bookcaseId: 'oak',
+                            name: 'Top',
+                            bookCount: 0,
+                            display: true,
+                        },
+                    ],
+                },
+            ]}
+            shelfId={null}
+            onChange={vi.fn()}
+        />,
+    );
+
+    const option = within(select()).getByRole('option', { name: 'Oak – Top · display' });
+
+    expect(option).toBeDisabled();
 });

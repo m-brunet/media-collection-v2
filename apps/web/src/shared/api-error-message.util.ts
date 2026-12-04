@@ -81,6 +81,8 @@ export class ApiErrorMessage {
         'tag-name-taken': 'reason.tagNameTaken',
         'bookcase-missing': 'reason.bookcaseMissing',
         'shelf-missing': 'reason.shelfMissing',
+        'shelf-display': 'reason.shelfDisplay',
+        'shelf-not-empty': 'reason.shelfNotEmpty',
         'tag-missing': 'reason.tagMissing',
         'reading-filter-unavailable': 'reason.readingFilterUnavailable',
         'receiver-name-invalid': 'reason.receiverNameInvalid',

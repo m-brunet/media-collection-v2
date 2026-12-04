@@ -25,9 +25,9 @@ export class LocationViewer {
     }
 
     shelf(shelf: Shelf, counts: ReadonlyMap<string, number>): ShelfView {
-        const { id, bookcaseId, name } = shelf.snapshot;
+        const { id, bookcaseId, name, display } = shelf.snapshot;
 
-        return { id, bookcaseId, name, bookCount: counts.get(id) ?? 0 };
+        return { id, bookcaseId, name, display, bookCount: counts.get(id) ?? 0 };
     }
 
     sorted(views: BookcaseView[]): BookcaseView[] {

@@ -130,6 +130,7 @@ interface ShelvesTable {
     bookcase_id: string;
     name: string;
     name_key: string;
+    display: number;
     created_at: string;
     updated_at: string;
 }

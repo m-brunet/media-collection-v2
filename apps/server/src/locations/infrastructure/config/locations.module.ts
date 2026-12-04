@@ -160,6 +160,7 @@ const useCaseProviders: Provider[] = [
         provide: 'LOCATIONS_CHANGE_SHELF',
         inject: [
             token.shelves,
+            token.store,
             token.loader,
             token.naming,
             token.overview,
@@ -168,12 +169,13 @@ const useCaseProviders: Provider[] = [
         ],
         useFactory: (
             shelves: ShelfRepository,
+            store: BookShelfStore,
             loader: LocationLoader,
             naming: LocationNaming,
             overview: LocationOverview,
             clock: Clock,
             operations: AuditedOperation,
-        ) => new ChangeShelf(shelves, loader, naming, overview, clock, operations),
+        ) => new ChangeShelf(shelves, store, loader, naming, overview, clock, operations),
     },
     {
         provide: 'LOCATIONS_DELETE_SHELF',

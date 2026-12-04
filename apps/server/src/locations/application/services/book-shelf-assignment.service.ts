@@ -1,5 +1,6 @@
 import type { BookShelfStore } from '../ports/driven/book-shelf-store.interface.js';
 import { LocationLoader } from './location-loader.service.js';
+import type { Shelf } from '../../domain/entities/shelf.entity.js';
 import type {
     BookLocation,
     BookLocationReader,
@@ -30,11 +31,18 @@ export class BookShelfAssignment implements ShelfAssignment, BookLocationReader,
     async of(bookId: string): Promise<BookLocation | null> {
         const shelfId = await this.store.shelfOf(bookId);
 
-        return shelfId === null ? null : this.locate(shelfId);
+        return shelfId === null ? null : this.describe(await this.loader.shelf(shelfId));
     }
 
     async locate(shelfId: string): Promise<BookLocation> {
         const shelf = await this.loader.shelf(shelfId);
+
+        shelf.ensureTakesBooks();
+
+        return this.describe(shelf);
+    }
+
+    private async describe(shelf: Shelf): Promise<BookLocation> {
         const bookcase = await this.loader.bookcase(shelf.snapshot.bookcaseId);
 
         return {

@@ -80,6 +80,7 @@ export class KyselyShelfRepository implements ShelfRepository {
             id: row.id,
             bookcaseId: row.bookcase_id,
             name: row.name,
+            display: row.display === 1,
             createdAt: row.created_at,
             updatedAt: row.updated_at,
         });
@@ -93,6 +94,7 @@ export class KyselyShelfRepository implements ShelfRepository {
             bookcase_id: state.bookcaseId,
             name: state.name,
             name_key: shelf.key,
+            display: state.display ? 1 : 0,
             created_at: state.createdAt,
             updated_at: state.updatedAt,
         };

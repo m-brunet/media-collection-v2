@@ -9,6 +9,7 @@ export class LocationSnapshot {
     static shelf(shelf: Shelf, bookcase: Bookcase): Record<string, unknown> {
         return {
             name: shelf.snapshot.name,
+            display: shelf.snapshot.display,
             bookcaseId: bookcase.id,
             bookcaseName: bookcase.snapshot.name,
         };

@@ -103,6 +103,59 @@ describe('PATCH /api/shelves/:id', () => {
         expect(response.status).toBe(409);
         expect(response.body.reason).toBe('shelf-name-taken');
     });
+    it('makes an empty shelf a display shelf', async () => {
+        const { shelf } = await location('Oak', 'Top');
+        const client = await app.authenticatedClient(owner);
+
+        const response = await client.call<ShelfDto>('/shelves/' + shelf.id, 'PATCH', {
+            display: true,
+        });
+
+        expect(response.status).toBe(200);
+        expect(response.body).toMatchObject({ name: 'Top', display: true, bookCount: 0 });
+        expect(await app.dependencies.audit.entries()).toContainEqual(
+            expect.objectContaining({
+                category: 'shelf.display-changed',
+                subjectId: shelf.id,
+                after: expect.objectContaining({ display: true }),
+            }),
+        );
+    });
+    it('refuses to make a shelf with books a display shelf', async () => {
+        const { shelf } = await location('Oak', 'Top');
+
+        await bookOn(shelf.id);
+        const client = await app.authenticatedClient(owner);
+
+        const response = await client.call('/shelves/' + shelf.id, 'PATCH', { display: true });
+
+        expect(response.status).toBe(409);
+        expect(response.body).toMatchObject({
+            reason: 'shelf-not-empty',
+            details: { bookCount: 1 },
+        });
+    });
+    it('turns a display shelf back into a shelf for books', async () => {
+        const { shelf } = await location('Oak', 'Top');
+        const client = await app.authenticatedClient(owner);
+
+        await client.call('/shelves/' + shelf.id, 'PATCH', { display: true });
+
+        const response = await client.call<ShelfDto>('/shelves/' + shelf.id, 'PATCH', {
+            display: false,
+        });
+
+        expect(response.status).toBe(200);
+        expect(response.body.display).toBe(false);
+    });
+    it('refuses a display value that is not true or false', async () => {
+        const { shelf } = await location('Oak', 'Top');
+        const client = await app.authenticatedClient(owner);
+
+        const response = await client.call('/shelves/' + shelf.id, 'PATCH', { display: 'yes' });
+
+        expect(response.status).toBe(400);
+    });
     it('refuses a request without any change', async () => {
         const { shelf } = await location('Oak', 'Top');
         const client = await app.authenticatedClient(owner);

@@ -636,6 +636,7 @@ export interface ShelfDto {
     id: string;
     bookcaseId: string;
     name: string;
+    display: boolean;
     bookCount: number;
 }
 
@@ -674,6 +675,7 @@ export interface NameDto {
 export interface ShelfChangesDto {
     name?: string;
     bookcaseId?: string;
+    display?: boolean;
 }
 
 export interface TagDto {

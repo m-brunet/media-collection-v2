@@ -19,6 +19,7 @@ import { BookcaseSizesMigration } from './migrations/016-bookcase-sizes.js';
 import { CollectionStatusesMigration } from './migrations/017-collection-statuses.js';
 import { CollectionLastVolumesMigration } from './migrations/018-collection-last-volumes.js';
 import { AccountDeletionMigration } from './migrations/019-account-deletion.js';
+import { DisplayShelvesMigration } from './migrations/020-display-shelves.js';
 
 export class DatabaseMigrations implements MigrationProvider {
     constructor(private readonly ids: IdGenerator) {}
@@ -48,6 +49,7 @@ export class DatabaseMigrations implements MigrationProvider {
             '017-collection-statuses': this.migration(new CollectionStatusesMigration()),
             '018-collection-last-volumes': this.migration(new CollectionLastVolumesMigration()),
             '019-account-deletion': this.migration(new AccountDeletionMigration()),
+            '020-display-shelves': this.migration(new DisplayShelvesMigration()),
         };
     }
 

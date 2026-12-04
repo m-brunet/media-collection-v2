@@ -23,8 +23,8 @@ const bookcases: BookcaseDto[] = [
         size: 'large',
         bookCount: 30,
         shelves: [
-            { id: 's1', bookcaseId: 'oak', name: 'Shelf 1', bookCount: 0 },
-            { id: 's3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 30 },
+            { id: 's1', bookcaseId: 'oak', name: 'Shelf 1', bookCount: 0, display: false },
+            { id: 's3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 30, display: false },
         ],
     },
     {
@@ -32,7 +32,7 @@ const bookcases: BookcaseDto[] = [
         name: 'Study bookcase',
         size: 'large',
         bookCount: 2,
-        shelves: [{ id: 'top', bookcaseId: 'study', name: 'Top', bookCount: 2 }],
+        shelves: [{ id: 'top', bookcaseId: 'study', name: 'Top', bookCount: 2, display: false }],
     },
     { id: 'hall', name: 'Hall', size: 'large', bookCount: 0, shelves: [] },
 ];
@@ -359,4 +359,62 @@ it('switches to the Wall keeping the bookcase and the shelf', async () => {
         await screen.findByRole('navigation', { name: 'Bookcases' }),
         router.state.location.search,
     ]).toEqual([expect.anything(), '?view=wall&bookcase=study&shelf=top']);
+});
+
+const withDisplay: BookcaseDto[] = bookcases.map((bookcase) =>
+    bookcase.id === 'oak'
+        ? {
+              ...bookcase,
+              shelves: bookcase.shelves.map((shelf) =>
+                  shelf.id === 's1' ? { ...shelf, display: true } : shelf,
+              ),
+          }
+        : bookcase,
+);
+
+class MeasuredAt {
+    constructor(private readonly report: ResizeObserverCallback) {}
+
+    observe() {
+        this.report(
+            [{ contentRect: { width: 600, height: 111 } } as ResizeObserverEntry],
+            this as unknown as ResizeObserver,
+        );
+    }
+
+    disconnect() {}
+}
+
+it('draws the figurines of a display shelf along its strip', async () => {
+    vi.stubGlobal('ResizeObserver', MeasuredAt);
+    api().on('GET /bookcases', () => ({ status: 200, body: withDisplay }));
+
+    show();
+
+    await shelf3();
+    expect(document.querySelectorAll('.ribbon .display-case__figurine').length).toBeGreaterThan(0);
+});
+
+it('names a display shelf as such and asks for none of its books', async () => {
+    const calls = api().on('GET /bookcases', () => ({ status: 200, body: withDisplay }));
+
+    show();
+
+    await shelf3();
+    expect(screen.getByText('Display')).toBeInTheDocument();
+    expect(calls.calls.map((call) => call.route)).not.toContain(route('s1', 0));
+});
+
+it('offers no way to add books from the menu of a display shelf', async () => {
+    api().on('GET /bookcases', () => ({ status: 200, body: withDisplay }));
+    show();
+    await shelf3();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Shelf 1 actions' }));
+
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+        'Edit',
+        'Move shelf',
+        'Delete shelf',
+    ]);
 });

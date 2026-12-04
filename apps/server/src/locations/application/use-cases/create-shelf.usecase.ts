@@ -42,6 +42,7 @@ export class CreateShelf implements CreateShelfUseCase {
                     id: this.ids.next(),
                     bookcaseId,
                     name,
+                    display: false,
                     createdAt: now,
                     updatedAt: now,
                 });

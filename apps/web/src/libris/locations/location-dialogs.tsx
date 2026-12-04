@@ -8,6 +8,7 @@ import { api } from '../../shared/api.util';
 import { useI18n } from '../../shared/i18n/i18n-context';
 import { ChoiceButtons } from '../../shared/ui/choice-buttons';
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog';
+import { Notice } from '../../shared/ui/notice';
 import { NameDialog } from '../../shared/ui/name-dialog';
 import { SelectField } from '../../shared/ui/select-field';
 
@@ -18,7 +19,7 @@ export type LocationEditing =
     | { kind: 'delete-bookcase'; bookcase: BookcaseDto }
     | { kind: 'create-shelf'; bookcase: BookcaseDto }
     | { kind: 'move-shelf'; shelf: ShelfDto }
-    | { kind: 'rename-shelf'; shelf: ShelfDto }
+    | { kind: 'edit-shelf'; shelf: ShelfDto }
     | { kind: 'delete-shelf'; shelf: ShelfDto };
 
 function ShelfDialog({
@@ -121,6 +122,63 @@ function EditBookcaseDialog({
                 ]}
                 onChange={setSize}
             />
+        </NameDialog>
+    );
+}
+
+function EditShelfDialog({
+    shelf,
+    onDone,
+    onClose,
+}: {
+    shelf: ShelfDto;
+    onDone(message: string): void;
+    onClose(): void;
+}) {
+    const { t } = useI18n();
+    const [display, setDisplay] = useState(shelf.display);
+    const holdsBooks = shelf.bookCount > 0;
+
+    return (
+        <NameDialog
+            open
+            title={t('shelf.editTitle')}
+            body={t('shelf.renameBody')}
+            label={t('shelf.name')}
+            initial={shelf.name}
+            submit={t('bookcase.save')}
+            onSubmit={async (name) => {
+                const saved = await api.request<ShelfDto>('/shelves/' + shelf.id, {
+                    method: 'PATCH',
+                    body: { name, display },
+                });
+
+                onDone(t('shelf.edited', { name: saved.name }));
+            }}
+            onClose={onClose}
+        >
+            <div className="field">
+                <label className="checkbox">
+                    <input
+                        type="checkbox"
+                        checked={display}
+                        disabled={holdsBooks && !display}
+                        onChange={(event) => setDisplay(event.target.checked)}
+                    />
+                    {t('shelf.display')}
+                </label>
+                <p className="field__hint">{t('shelf.displayHint')}</p>
+            </div>
+            {holdsBooks && !display && (
+                <Notice tone="warning">
+                    {shelf.bookCount === 1
+                        ? t('shelf.displayNotEmptyOne', { name: shelf.name })
+                        : t('shelf.displayNotEmptyMany', {
+                              name: shelf.name,
+                              count: shelf.bookCount,
+                          })}
+                </Notice>
+            )}
         </NameDialog>
     );
 }
@@ -233,23 +291,11 @@ export function LocationDialogs({
                     onClose={onClose}
                 />
             );
-        case 'rename-shelf':
+        case 'edit-shelf':
             return (
-                <NameDialog
-                    open
-                    title={t('shelf.renameTitle')}
-                    body={t('shelf.renameBody')}
-                    label={t('shelf.name')}
-                    initial={editing.shelf.name}
-                    submit={t('common.saveName')}
-                    onSubmit={async (name) => {
-                        const shelf = await api.request<ShelfDto>('/shelves/' + editing.shelf.id, {
-                            method: 'PATCH',
-                            body: { name },
-                        });
-
-                        onDone(t('shelf.renamed', { name: shelf.name }));
-                    }}
+                <EditShelfDialog
+                    shelf={editing.shelf}
+                    onDone={(message) => onDone(message)}
                     onClose={onClose}
                 />
             );

@@ -89,7 +89,15 @@ describe('GET /api/bookcases', () => {
                 name: 'Oak bookcase',
                 size: 'large',
                 bookCount: 1,
-                shelves: [{ id: shelf3.id, bookcaseId: oak.id, name: 'Shelf 3', bookCount: 1 }],
+                shelves: [
+                    {
+                        id: shelf3.id,
+                        bookcaseId: oak.id,
+                        name: 'Shelf 3',
+                        display: false,
+                        bookCount: 1,
+                    },
+                ],
             },
         ]);
     });
@@ -457,6 +465,7 @@ describe('POST /api/bookcases/:id/shelves', () => {
             id: expect.any(String),
             bookcaseId: oak.id,
             name: 'Shelf 4',
+            display: false,
             bookCount: 0,
         });
         expect(await app.dependencies.audit.entries()).toContainEqual(

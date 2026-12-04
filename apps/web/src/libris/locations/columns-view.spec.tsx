@@ -23,8 +23,8 @@ const bookcases: BookcaseDto[] = [
         size: 'large',
         bookCount: 3,
         shelves: [
-            { id: 's1', bookcaseId: 'oak', name: 'Shelf 1', bookCount: 0 },
-            { id: 's3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 3 },
+            { id: 's1', bookcaseId: 'oak', name: 'Shelf 1', bookCount: 0, display: false },
+            { id: 's3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 3, display: false },
         ],
     },
     {
@@ -32,7 +32,7 @@ const bookcases: BookcaseDto[] = [
         name: 'Study bookcase',
         size: 'large',
         bookCount: 1,
-        shelves: [{ id: 'top', bookcaseId: 'study', name: 'Top', bookCount: 1 }],
+        shelves: [{ id: 'top', bookcaseId: 'study', name: 'Top', bookCount: 1, display: false }],
     },
     { id: 'hall', name: 'Hall', size: 'large', bookCount: 0, shelves: [] },
 ];
@@ -310,4 +310,38 @@ it('switches to the Ribbons keeping the bookcase and the shelf', async () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Ribbons' }));
 
     expect(router.state.location.search).toBe('?view=ribbons&bookcase=oak&shelf=s3');
+});
+
+const withDisplay: BookcaseDto[] = bookcases.map((bookcase) =>
+    bookcase.id === 'oak'
+        ? {
+              ...bookcase,
+              shelves: bookcase.shelves.map((shelf) =>
+                  shelf.id === 's1' ? { ...shelf, display: true } : shelf,
+              ),
+          }
+        : bookcase,
+);
+
+it('labels a display shelf Display in the shelves column', async () => {
+    api().on('GET /bookcases', () => ({ status: 200, body: withDisplay }));
+    show();
+
+    await table();
+
+    expect(
+        within(screen.getByRole('listbox', { name: 'Shelves of Oak bookcase' }))
+            .getAllByRole('option')
+            .map((option) => option.textContent),
+    ).toEqual(['Shelf 1Display', 'Shelf 33']);
+});
+
+it('shows a selected display shelf without figurines, books or a way to add books', async () => {
+    api().on('GET /bookcases', () => ({ status: 200, body: withDisplay }));
+
+    show('/bookshelves?view=columns&shelf=s1');
+
+    expect(await screen.findByText('Display shelf: no books here.')).toBeInTheDocument();
+    expect(document.querySelector('.display-case')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add books' })).not.toBeInTheDocument();
 });

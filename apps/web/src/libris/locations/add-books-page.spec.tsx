@@ -28,14 +28,14 @@ const bookcases: BookcaseDto[] = [
         name: 'Study · oak',
         size: 'large',
         bookCount: 64,
-        shelves: [{ id: 's3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 64 }],
+        shelves: [{ id: 's3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 64, display: false }],
     },
     {
         id: 'hall',
         name: 'Hallway',
         size: 'large',
         bookCount: 1,
-        shelves: [{ id: 'h1', bookcaseId: 'hall', name: 'Shelf 1', bookCount: 1 }],
+        shelves: [{ id: 'h1', bookcaseId: 'hall', name: 'Shelf 1', bookCount: 1, display: false }],
     },
 ];
 const here: BookLocationDto = {
@@ -400,4 +400,31 @@ it('says when the shelf no longer exists', async () => {
     show('/bookshelves/shelves/gone/add-books?location=none');
 
     expect(await screen.findByText('This shelf no longer exists.')).toBeInTheDocument();
+});
+
+it('refuses to add books to a display shelf and leads back to it', async () => {
+    api().on('GET /bookcases', () => ({
+        status: 200,
+        body: [
+            {
+                id: 'oak',
+                name: 'Study · oak',
+                size: 'large',
+                bookCount: 0,
+                shelves: [
+                    { id: 's3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 0, display: true },
+                ],
+            },
+        ],
+    }));
+
+    show();
+
+    expect(
+        await screen.findByText('Shelf 3 is a display shelf. Books can’t be placed on it.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to Bookshelves' })).toHaveAttribute(
+        'href',
+        '/bookshelves?bookcase=oak&shelf=s3',
+    );
 });

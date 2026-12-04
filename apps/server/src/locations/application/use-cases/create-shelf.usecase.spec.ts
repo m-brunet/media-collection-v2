@@ -25,6 +25,7 @@ describe('CreateShelf', () => {
             id: 'location-2',
             bookcaseId: bookcase.id,
             name: 'Shelf 4',
+            display: false,
             bookCount: 0,
         });
     });

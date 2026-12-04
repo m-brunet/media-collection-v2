@@ -4,6 +4,7 @@ export interface ShelfView {
     id: string;
     bookcaseId: string;
     name: string;
+    display: boolean;
     bookCount: number;
 }
 
@@ -23,6 +24,7 @@ export interface BookcaseChanges {
 export interface ShelfChanges {
     name?: string;
     bookcaseId?: string;
+    display?: boolean;
 }
 
 export type SpineCategory = 'books' | 'manga' | 'comics';
