@@ -84,7 +84,7 @@ it('shows the fixed Libris and Leaf marks, drawn in the text colour', () => {
         'libris',
         'leaf',
     ]);
-    expect((libris as HTMLElement).style.width).toBe('30px');
+    expect((libris as HTMLElement).style.width).toBe('45px');
     expect(libris?.querySelector('[fill="currentColor"]')).not.toBeNull();
     expect(leaf?.querySelector('[stroke="currentColor"]')).not.toBeNull();
 });
