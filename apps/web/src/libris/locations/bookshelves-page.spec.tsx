@@ -797,15 +797,15 @@ function displayApi(role: 'owner' | 'guest' = 'owner') {
     return api(role).on('GET /bookcases', () => ({ status: 200, body: withDisplay }));
 }
 
-it('draws four to six figurines in a display shelf of a Large bookcase of the Wall', async () => {
+it('draws six to eight figurines in a display shelf of a Large bookcase of the Wall', async () => {
     displayApi();
 
     await shown();
 
     const figurines = document.querySelectorAll('.display-case__figurine').length;
 
-    expect(figurines).toBeGreaterThanOrEqual(4);
-    expect(figurines).toBeLessThanOrEqual(6);
+    expect(figurines).toBeGreaterThanOrEqual(6);
+    expect(figurines).toBeLessThanOrEqual(8);
 });
 
 it('names a display shelf of the Wall as such instead of counting its books', async () => {

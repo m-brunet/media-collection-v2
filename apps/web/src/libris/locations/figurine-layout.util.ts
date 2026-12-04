@@ -15,8 +15,8 @@ export class FigurineLayout {
     static readonly spacing = 10;
     static readonly shortest = 0.52;
     static readonly tallest = 0.81;
-    static readonly roomForFewest = 105;
-    static readonly roomForMost = 70;
+    static readonly roomForFewest = 70;
+    static readonly roomForMost = 52;
     static readonly mostCopies = 2;
     static readonly copiesApart = 4;
 
