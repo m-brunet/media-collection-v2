@@ -51,6 +51,7 @@ function BookcaseStrip({
                         {bookcase.shelves.map((shelf) => (
                             <i
                                 key={shelf.id}
+                                className={shelf.display ? 'wall-miniature__display' : undefined}
                                 style={{ '--fill': shelf.bookCount / fullest } as CSSProperties}
                             />
                         ))}

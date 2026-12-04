@@ -5,6 +5,7 @@ import { ChangeShelf } from './change-shelf.usecase.js';
 function subject(current: ReturnType<typeof LocationDoubles.furniture>) {
     return new ChangeShelf(
         current.shelves,
+        current.store,
         current.loader,
         current.naming,
         current.overview,
@@ -90,5 +91,65 @@ describe('ChangeShelf', () => {
         const result = subject(current).execute(guest, shelf.id, { name: 'Bottom' });
 
         await expect(result).rejects.toMatchObject({ reason: 'guest-read-only' });
+    });
+    it('makes an empty shelf a display shelf', async () => {
+        const current = LocationDoubles.furniture();
+        const { shelf } = await LocationDoubles.withShelf(current, 'Oak', 'Top');
+
+        const result = await subject(current).execute(owner, shelf.id, { display: true });
+
+        expect(result).toMatchObject({ name: 'Top', display: true, bookCount: 0 });
+        expect(current.trail.entries.at(-1)).toMatchObject({
+            category: 'shelf.display-changed',
+            before: { display: false },
+            after: { display: true },
+        });
+    });
+    it('refuses to make a shelf with books a display shelf', async () => {
+        const current = LocationDoubles.furniture();
+        const { shelf } = await LocationDoubles.withShelf(current, 'Oak', 'Top');
+
+        await LocationDoubles.placed(current, 'dune', shelf.id);
+
+        const result = subject(current).execute(owner, shelf.id, { display: true });
+
+        await expect(result).rejects.toMatchObject({
+            code: 'conflict',
+            reason: 'shelf-not-empty',
+            details: { bookCount: 1 },
+        });
+        expect((await current.shelves.findById(shelf.id))?.snapshot.display).toBe(false);
+    });
+    it('turns a display shelf back into a shelf for books', async () => {
+        const current = LocationDoubles.furniture();
+        const { shelf } = await LocationDoubles.withShelf(current, 'Oak', 'Top');
+
+        await LocationDoubles.displayed(current, shelf);
+
+        const result = await subject(current).execute(owner, shelf.id, { display: false });
+
+        expect(result.display).toBe(false);
+    });
+    it('records a rename when a display shelf is also renamed', async () => {
+        const current = LocationDoubles.furniture();
+        const { shelf } = await LocationDoubles.withShelf(current, 'Oak', 'Top');
+
+        await subject(current).execute(owner, shelf.id, { name: 'Showcase', display: true });
+
+        expect(current.trail.entries.at(-1)).toMatchObject({
+            category: 'shelf.renamed',
+            after: { name: 'Showcase', display: true },
+        });
+    });
+    it('records a display change when the dialog sends the same name with it', async () => {
+        const current = LocationDoubles.furniture();
+        const { shelf } = await LocationDoubles.withShelf(current, 'Oak', 'Top');
+
+        await subject(current).execute(owner, shelf.id, { name: 'Top', display: true });
+
+        expect(current.trail.entries.at(-1)).toMatchObject({
+            category: 'shelf.display-changed',
+            after: { name: 'Top', display: true },
+        });
     });
 });

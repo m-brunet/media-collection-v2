@@ -23,8 +23,8 @@ const bookcases: BookcaseDto[] = [
         size: 'large',
         bookCount: 1,
         shelves: [
-            { id: 's1', bookcaseId: 'oak', name: 'Shelf 1', bookCount: 0 },
-            { id: 's3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 1 },
+            { id: 's1', bookcaseId: 'oak', name: 'Shelf 1', bookCount: 0, display: false },
+            { id: 's3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 1, display: false },
         ],
     },
     {
@@ -32,7 +32,7 @@ const bookcases: BookcaseDto[] = [
         name: 'Study bookcase',
         size: 'large',
         bookCount: 0,
-        shelves: [{ id: 'top', bookcaseId: 'study', name: 'Top', bookCount: 0 }],
+        shelves: [{ id: 'top', bookcaseId: 'study', name: 'Top', bookCount: 0, display: false }],
     },
 ];
 const dune = bookItem({ id: 'dune', title: 'Dune' });

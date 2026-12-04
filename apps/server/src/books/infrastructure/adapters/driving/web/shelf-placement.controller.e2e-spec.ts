@@ -71,6 +71,22 @@ async function shelfOf(bookId: string): Promise<string | null> {
 const unknownId = '00000000-0000-4000-8000-000000000000';
 
 describe('POST /api/books/shelf-placement', () => {
+    it('refuses to place books on a display shelf', async () => {
+        const target = await shelf('Oak', 'Top');
+        const first = await book();
+        const client = await app.authenticatedClient(owner);
+
+        await client.call('/shelves/' + target.id, 'PATCH', { display: true });
+
+        const response = await client.call('/books/shelf-placement', 'POST', {
+            shelfId: target.id,
+            bookIds: [first.id],
+        });
+
+        expect(response.status).toBe(409);
+        expect(response.body.reason).toBe('shelf-display');
+        expect(await shelfOf(first.id)).toBeNull();
+    });
     it('places books without a location and moves a book from another shelf', async () => {
         const target = await shelf('Oak', 'Shelf 3');
         const other = await shelf('Hallway', 'Shelf 1');

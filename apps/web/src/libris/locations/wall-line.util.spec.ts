@@ -13,6 +13,7 @@ function bookcase(id: string, size: BookcaseSize, shelves = 5): BookcaseDto {
             bookcaseId: id,
             name: 'Shelf ' + index,
             bookCount: 0,
+            display: false,
         })),
     };
 }

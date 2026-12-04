@@ -95,7 +95,9 @@ export function ColumnsView({
                     entries={bookcase.shelves.map((entry) => ({
                         id: entry.id,
                         name: entry.name,
-                        count: number.format(entry.bookCount),
+                        count: entry.display
+                            ? t('shelf.displayPill')
+                            : number.format(entry.bookCount),
                     }))}
                     selected={shelf?.id ?? null}
                     onChoose={(id) => onSelect({ bookcase: bookcase.id, shelf: id })}
@@ -121,20 +123,28 @@ export function ColumnsView({
                             <h2 id="columns-shelf-name" className="panel__title">
                                 {shelf.name}
                             </h2>
-                            <span className="muted">{counts.books(shelf.bookCount)}</span>
+                            {shelf.display ? (
+                                <span className="display-pill">{t('shelf.displayPill')}</span>
+                            ) : (
+                                <span className="muted">{counts.books(shelf.bookCount)}</span>
+                            )}
                             {editor && (
                                 <div className="actions columns-view__actions">
-                                    <Button
-                                        icon="add"
-                                        onClick={() => navigate(ShelfPlacement.opening(shelf.id))}
-                                    >
-                                        {t('shelf.addBooks')}
-                                    </Button>
+                                    {!shelf.display && (
+                                        <Button
+                                            icon="add"
+                                            onClick={() =>
+                                                navigate(ShelfPlacement.opening(shelf.id))
+                                            }
+                                        >
+                                            {t('shelf.addBooks')}
+                                        </Button>
+                                    )}
                                     <Button
                                         icon="edit"
-                                        onClick={() => onEdit({ kind: 'rename-shelf', shelf })}
+                                        onClick={() => onEdit({ kind: 'edit-shelf', shelf })}
                                     >
-                                        {t('shelf.rename')}
+                                        {t('shelf.edit')}
                                     </Button>
                                     <Button
                                         icon="move"
@@ -152,15 +162,19 @@ export function ColumnsView({
                                 </div>
                             )}
                         </div>
-                        <ShelfBooksTable
-                            key={shelf.id}
-                            ref={table}
-                            bookcases={bookcases}
-                            shelf={shelf}
-                            editor={editor}
-                            onMoved={onChanged}
-                            onLeave={() => focusIn(shelfList.current)}
-                        />
+                        {shelf.display ? (
+                            <p className="muted columns-view__empty">{t('shelf.displayEmpty')}</p>
+                        ) : (
+                            <ShelfBooksTable
+                                key={shelf.id}
+                                ref={table}
+                                bookcases={bookcases}
+                                shelf={shelf}
+                                editor={editor}
+                                onMoved={onChanged}
+                                onLeave={() => focusIn(shelfList.current)}
+                            />
+                        )}
                     </>
                 ) : (
                     <p id="columns-shelf-name" className="muted columns-view__empty">

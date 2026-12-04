@@ -8,5 +8,6 @@ export const LocationAudit = {
     shelfCreated: 'shelf.created',
     shelfRenamed: 'shelf.renamed',
     shelfMoved: 'shelf.moved',
+    shelfDisplayChanged: 'shelf.display-changed',
     shelfDeleted: 'shelf.deleted',
 } as const;

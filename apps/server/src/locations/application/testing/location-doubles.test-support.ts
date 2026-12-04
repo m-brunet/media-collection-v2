@@ -213,6 +213,7 @@ export class LocationDoubles {
                   id: current.ids.next(),
                   bookcaseId: bookcase.id,
                   name: shelfName,
+                  display: false,
                   createdAt: at,
                   updatedAt: at,
               })
@@ -223,6 +224,11 @@ export class LocationDoubles {
         }
 
         return { bookcase, shelf };
+    }
+
+    static async displayed(current: Furniture, shelf: Shelf) {
+        shelf.showAsDisplay(true, 0, at);
+        await current.shelves.save(shelf);
     }
 
     static async placed(

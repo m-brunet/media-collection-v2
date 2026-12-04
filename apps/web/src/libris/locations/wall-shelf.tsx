@@ -3,8 +3,10 @@ import type { CSSProperties, KeyboardEvent } from 'react';
 import { Link } from 'react-router';
 import type { ShelfDto, SpineBookDto } from '../../../../../packages/contracts/src/http';
 import { useI18n } from '../../shared/i18n/i18n-context';
+import { DisplayCase } from './display-case';
 import { SpineLayout } from './spine-layout.util';
 import { useLocationCounts } from './use-location-counts';
+import { WallSizes } from './wall-sizes';
 
 const moves: Partial<Record<string, (index: number, last: number) => number>> = {
     ArrowRight: (index, last) => Math.min(last, index + 1),
@@ -54,16 +56,27 @@ export function WallShelf({
                 type="button"
                 className="wall-shelf__name"
                 aria-current={current || undefined}
-                aria-label={t('shelf.row', {
-                    name: shelf.name,
-                    books: counts.books(shelf.bookCount),
-                })}
+                aria-label={
+                    shelf.display
+                        ? t('shelf.rowDisplay', { name: shelf.name })
+                        : t('shelf.row', {
+                              name: shelf.name,
+                              books: counts.books(shelf.bookCount),
+                          })
+                }
                 onClick={onSelect}
             >
                 <b>{shelf.name}</b>
-                <small>{counts.books(shelf.bookCount)}</small>
+                {shelf.display ? (
+                    <small className="display-pill">{t('shelf.displayPill')}</small>
+                ) : (
+                    <small>{counts.books(shelf.bookCount)}</small>
+                )}
             </button>
             <div className="wall-shelf__bay" onClick={onSelect}>
+                {shelf.display && (
+                    <DisplayCase seed={shelf.id} width={bayWidth} height={WallSizes.bayHeight} />
+                )}
                 <ul
                     className="wall-shelf__spines"
                     aria-label={t('shelf.booksLabel', { name: shelf.name })}

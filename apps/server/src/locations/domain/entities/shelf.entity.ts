@@ -1,10 +1,12 @@
 import { LocationName } from '../value-objects/location-name.value-object.js';
+import { Failure } from '../../../shared/domain/exceptions/failure.js';
 import { NameKey } from '../../../shared/domain/name-key.helper.js';
 
 export interface ShelfState {
     id: string;
     bookcaseId: string;
     name: string;
+    display: boolean;
     createdAt: string;
     updatedAt: string;
 }
@@ -36,5 +38,29 @@ export class Shelf {
     moveTo(bookcaseId: string, now: string): void {
         this.state.bookcaseId = bookcaseId;
         this.state.updatedAt = now;
+    }
+
+    showAsDisplay(display: boolean, bookCount: number, now: string): void {
+        if (display && bookCount > 0) {
+            throw new Failure(
+                'conflict',
+                'Move the books on this shelf to another shelf before making it a display shelf.',
+                'shelf-not-empty',
+                { bookCount },
+            );
+        }
+
+        this.state.display = display;
+        this.state.updatedAt = now;
+    }
+
+    ensureTakesBooks(): void {
+        if (this.state.display) {
+            throw new Failure(
+                'conflict',
+                "Books can't be placed on a display shelf.",
+                'shelf-display',
+            );
+        }
     }
 }

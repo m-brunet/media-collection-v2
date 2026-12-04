@@ -131,6 +131,18 @@ export function AddBooksPage() {
         );
     }
 
+    if (shelf.display) {
+        return (
+            <>
+                <PageHeader title={t('addBooks.unknownShelfTitle')} />
+                <Notice tone="warning">{t('addBooks.displayShelf', { shelf: shelf.name })}</Notice>
+                <p>
+                    <Link to={back}>{t('addBooks.backToBookshelves')}</Link>
+                </p>
+            </>
+        );
+    }
+
     const current = listing?.query === query ? listing : null;
     const chosen = [...selection.chosen.values()];
     const count = chosen.length;

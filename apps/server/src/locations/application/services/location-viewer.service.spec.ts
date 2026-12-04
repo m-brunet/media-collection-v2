@@ -7,7 +7,7 @@ import type { BookcaseView } from '../location-views.js';
 const at = '2026-01-01T00:00:00.000Z';
 const oak = new Bookcase({ id: 'oak', name: 'Oak', size: 'large', createdAt: at, updatedAt: at });
 const shelf = (id: string, name: string, bookcaseId = 'oak') =>
-    new Shelf({ id, bookcaseId, name, createdAt: at, updatedAt: at });
+    new Shelf({ id, bookcaseId, name, display: false, createdAt: at, updatedAt: at });
 
 describe('LocationViewer', () => {
     it('lists the shelves of a bookcase in natural name order with their books', () => {
@@ -30,8 +30,8 @@ describe('LocationViewer', () => {
             size: 'large',
             bookCount: 7,
             shelves: [
-                { id: 's2', bookcaseId: 'oak', name: 'Shelf 2', bookCount: 3 },
-                { id: 's10', bookcaseId: 'oak', name: 'Shelf 10', bookCount: 4 },
+                { id: 's2', bookcaseId: 'oak', name: 'Shelf 2', display: false, bookCount: 3 },
+                { id: 's10', bookcaseId: 'oak', name: 'Shelf 10', display: false, bookCount: 4 },
             ],
         });
     });
@@ -41,6 +41,15 @@ describe('LocationViewer', () => {
         const result = new LocationViewer().shelf(empty, new Map());
 
         expect(result.bookCount).toBe(0);
+    });
+    it('tells a display shelf apart', () => {
+        const top = shelf('s1', 'Top');
+
+        top.showAsDisplay(true, 0, at);
+
+        const result = new LocationViewer().shelf(top, new Map());
+
+        expect(result.display).toBe(true);
     });
     it('orders bookcases by name ignoring case', () => {
         const views: BookcaseView[] = [

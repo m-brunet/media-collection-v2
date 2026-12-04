@@ -88,4 +88,25 @@ describe('BookShelfAssignment', () => {
 
         await expect(result).rejects.toMatchObject({ reason: 'shelf-missing' });
     });
+    it('refuses to place a book on a display shelf', async () => {
+        const current = LocationDoubles.furniture();
+        const { shelf } = await LocationDoubles.withShelf(current, 'Oak', 'Top');
+
+        await LocationDoubles.displayed(current, shelf);
+
+        const result = current.assignment.assign('dune', shelf.id);
+
+        await expect(result).rejects.toMatchObject({ code: 'conflict', reason: 'shelf-display' });
+        expect(current.store.shelves.has('dune')).toBe(false);
+    });
+    it('refuses to locate a display shelf as a destination', async () => {
+        const current = LocationDoubles.furniture();
+        const { shelf } = await LocationDoubles.withShelf(current, 'Oak', 'Top');
+
+        await LocationDoubles.displayed(current, shelf);
+
+        const result = current.assignment.locate(shelf.id);
+
+        await expect(result).rejects.toMatchObject({ reason: 'shelf-display' });
+    });
 });

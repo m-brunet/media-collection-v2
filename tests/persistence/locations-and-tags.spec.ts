@@ -66,8 +66,10 @@ async function bookcase(db: Kysely<unknown>, name = 'Oak') {
 async function shelf(db: Kysely<unknown>, bookcaseId: string, name = 'Top') {
     const id = randomUUID();
 
-    await sql`insert into shelves values (${id}, ${bookcaseId}, ${name}, ${name.toLowerCase()},
-        '2026-01-01', '2026-01-01')`.execute(db);
+    await sql`insert into shelves (id, bookcase_id, name, name_key, created_at, updated_at)
+        values (${id}, ${bookcaseId}, ${name}, ${name.toLowerCase()}, '2026-01-01', '2026-01-01')`.execute(
+        db,
+    );
 
     return id;
 }
@@ -89,7 +91,7 @@ it('rejects non-UUID bookcase, shelf and tag identities', async () => {
         sql`insert into bookcases (id, name, name_key, created_at, updated_at) values ('x', 'Hall', 'hall', '2026-01-01', '2026-01-01')`.execute(
             db,
         ),
-        sql`insert into shelves values ('x', ${oak}, 'Top', 'top', '2026-01-01', '2026-01-01')`.execute(
+        sql`insert into shelves (id, bookcase_id, name, name_key, created_at, updated_at) values ('x', ${oak}, 'Top', 'top', '2026-01-01', '2026-01-01')`.execute(
             db,
         ),
         sql`insert into tags values ('x', 'Fantasy', 'fantasy', '2026-01-01', '2026-01-01')`.execute(

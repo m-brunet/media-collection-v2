@@ -144,6 +144,7 @@ export class DataDirectories {
                     bookcase_id: ids.bookcase,
                     name: 'Top',
                     name_key: 'top',
+                    display: 0,
                     created_at: now,
                     updated_at: now,
                 })

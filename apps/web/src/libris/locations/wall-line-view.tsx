@@ -10,7 +10,7 @@ import { LoadingState } from '../../shared/ui/states';
 import type { BookshelvesViewProps } from './bookshelves-view';
 import type { LocationEditing } from './location-dialogs';
 import { IconAction } from './icon-action';
-import { ShelfCovers } from './shelf-panel';
+import { ShelfCovers, ShelfHeading } from './shelf-panel';
 import { ShelfPlacement } from './shelf-placement.util';
 import { useAvailableHeight } from './use-available-height';
 import { useBookcaseSpines } from './use-bookcase-spines';
@@ -169,18 +169,13 @@ function LineShelfPanel({
                 <>
                     <div className="wall-line__panel-head">
                         <h2 className="panel__title">
-                            {shelf.bookCount === 1
-                                ? t('shelf.headingOne', { name: shelf.name })
-                                : t('shelf.headingMany', {
-                                      name: shelf.name,
-                                      count: shelf.bookCount,
-                                  })}
+                            <ShelfHeading shelf={shelf} />
                         </h2>
                         {editor && (
                             <IconAction
                                 icon="edit"
-                                label={t('shelf.renameTitle')}
-                                onClick={() => onEdit({ kind: 'rename-shelf', shelf })}
+                                label={t('shelf.editTitle')}
+                                onClick={() => onEdit({ kind: 'edit-shelf', shelf })}
                             />
                         )}
                         <p className="eyebrow">
@@ -188,12 +183,14 @@ function LineShelfPanel({
                         </p>
                         {editor && (
                             <span className="wall-line__end actions">
-                                <Button
-                                    icon="add"
-                                    onClick={() => navigate(ShelfPlacement.opening(shelf.id))}
-                                >
-                                    {t('shelf.addBooks')}
-                                </Button>
+                                {!shelf.display && (
+                                    <Button
+                                        icon="add"
+                                        onClick={() => navigate(ShelfPlacement.opening(shelf.id))}
+                                    >
+                                        {t('shelf.addBooks')}
+                                    </Button>
+                                )}
                                 <Button
                                     icon="move"
                                     onClick={() => onEdit({ kind: 'move-shelf', shelf })}

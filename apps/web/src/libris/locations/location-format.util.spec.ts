@@ -9,8 +9,8 @@ const bookcases: BookcaseDto[] = [
         size: 'large',
         bookCount: 3,
         shelves: [
-            { id: 'shelf-1', bookcaseId: 'oak', name: 'Shelf 1', bookCount: 1 },
-            { id: 'shelf-3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 2 },
+            { id: 'shelf-1', bookcaseId: 'oak', name: 'Shelf 1', bookCount: 1, display: false },
+            { id: 'shelf-3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 2, display: false },
         ],
     },
     { id: 'hall', name: 'Hall bookcase', size: 'large', bookCount: 0, shelves: [] },

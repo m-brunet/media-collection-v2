@@ -20,12 +20,18 @@ describe('LocationSnapshot', () => {
             id: 'top',
             bookcaseId: 'oak',
             name: 'Top',
+            display: false,
             createdAt: at,
             updatedAt: at,
         });
 
         const result = LocationSnapshot.shelf(shelf, oak());
 
-        expect(result).toEqual({ name: 'Top', bookcaseId: 'oak', bookcaseName: 'Oak' });
+        expect(result).toEqual({
+            name: 'Top',
+            display: false,
+            bookcaseId: 'oak',
+            bookcaseName: 'Oak',
+        });
     });
 });

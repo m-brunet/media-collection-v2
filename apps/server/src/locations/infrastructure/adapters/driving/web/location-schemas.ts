@@ -14,7 +14,13 @@ export const shelfChangesSchema = z
     .strictObject({
         name: z.string().max(400).optional(),
         bookcaseId: idSchema.optional(),
+        display: z.boolean().optional(),
     })
-    .refine((changes) => changes.name !== undefined || changes.bookcaseId !== undefined);
+    .refine(
+        (changes) =>
+            changes.name !== undefined ||
+            changes.bookcaseId !== undefined ||
+            changes.display !== undefined,
+    );
 
 export const locationIdSchema = idSchema;

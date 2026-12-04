@@ -94,6 +94,7 @@ export class LibraryRows {
                         bookcase_id: bookcaseId,
                         name,
                         name_key: NameKey.of(name),
+                        display: 0,
                         created_at: now,
                         updated_at: now,
                     })

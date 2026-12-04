@@ -55,17 +55,35 @@ function useShelfCovers(shelf: ShelfDto, limit: number) {
     };
 }
 
-export function ShelfCovers({
-    shelf,
-    columns,
-    rows = 2,
-    limit = WallSizes.panelCoversMax,
-}: {
+export function ShelfHeading({ shelf }: { shelf: ShelfDto }) {
+    const { t } = useI18n();
+
+    if (shelf.display) {
+        return (
+            <>
+                {shelf.name} <span className="display-pill">{t('shelf.displayPill')}</span>
+            </>
+        );
+    }
+
+    return shelf.bookCount === 1
+        ? t('shelf.headingOne', { name: shelf.name })
+        : t('shelf.headingMany', { name: shelf.name, count: shelf.bookCount });
+}
+
+interface ShelfCoversProps {
     shelf: ShelfDto;
     columns: number;
     rows?: number;
     limit?: number;
-}) {
+}
+
+function BookCovers({
+    shelf,
+    columns,
+    rows = 2,
+    limit = WallSizes.panelCoversMax,
+}: ShelfCoversProps) {
     const { t } = useI18n();
     const { page, failure } = useShelfCovers(shelf, limit);
     const inBooks =
@@ -135,6 +153,16 @@ export function ShelfCovers({
     );
 }
 
+export function ShelfCovers(props: ShelfCoversProps) {
+    const { t } = useI18n();
+
+    if (props.shelf.display) {
+        return <p className="muted">{t('shelf.displayEmpty')}</p>;
+    }
+
+    return <BookCovers {...props} />;
+}
+
 export function ShelfPanel({
     bookcase,
     shelf,
@@ -173,28 +201,25 @@ export function ShelfPanel({
                             {bookcase.name} / {shelf.name}
                         </p>
                         <h2 className="panel__title">
-                            {shelf.bookCount === 1
-                                ? t('shelf.headingOne', { name: shelf.name })
-                                : t('shelf.headingMany', {
-                                      name: shelf.name,
-                                      count: shelf.bookCount,
-                                  })}
+                            <ShelfHeading shelf={shelf} />
                         </h2>
                     </div>
                     <ShelfCovers shelf={shelf} columns={columns} />
                     {editor && (
                         <div className="actions shelf-panel__actions">
-                            <Button
-                                icon="add"
-                                onClick={() => navigate(ShelfPlacement.opening(shelf.id))}
-                            >
-                                {t('shelf.addBooks')}
-                            </Button>
+                            {!shelf.display && (
+                                <Button
+                                    icon="add"
+                                    onClick={() => navigate(ShelfPlacement.opening(shelf.id))}
+                                >
+                                    {t('shelf.addBooks')}
+                                </Button>
+                            )}
                             <Button
                                 icon="edit"
-                                onClick={() => onEdit({ kind: 'rename-shelf', shelf })}
+                                onClick={() => onEdit({ kind: 'edit-shelf', shelf })}
                             >
-                                {t('shelf.rename')}
+                                {t('shelf.edit')}
                             </Button>
                             <Button
                                 icon="move"

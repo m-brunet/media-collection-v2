@@ -66,6 +66,7 @@ const fieldOfReason: Record<string, BookField> = {
     'collection-missing': 'collection',
     'volume-invalid': 'collection',
     'shelf-missing': 'location',
+    'shelf-display': 'location',
     'tag-missing': 'tags',
     'tag-name-invalid': 'tags',
 };

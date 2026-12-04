@@ -8,6 +8,7 @@ import type {
 } from '../../../../../packages/contracts/src/http';
 import { bookItem } from '../../testing/book-fixtures.test-support';
 import { account, deviceLanguages, FakeApi } from '../../testing/fake-api.test-support';
+import { Required } from '../../shared/required.util';
 import { renderRoute } from '../../testing/render-route.test-support';
 import { BookshelvesPage } from './bookshelves-page';
 
@@ -27,8 +28,8 @@ const bookcases: BookcaseDto[] = [
         size: 'large',
         bookCount: 64,
         shelves: [
-            { id: 's1', bookcaseId: 'oak', name: 'Shelf 1', bookCount: 0 },
-            { id: 's3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 64 },
+            { id: 's1', bookcaseId: 'oak', name: 'Shelf 1', bookCount: 0, display: false },
+            { id: 's3', bookcaseId: 'oak', name: 'Shelf 3', bookCount: 64, display: false },
         ],
     },
     {
@@ -36,7 +37,7 @@ const bookcases: BookcaseDto[] = [
         name: 'Study bookcase',
         size: 'small',
         bookCount: 2,
-        shelves: [{ id: 'top', bookcaseId: 'study', name: 'Top', bookCount: 2 }],
+        shelves: [{ id: 'top', bookcaseId: 'study', name: 'Top', bookCount: 2, display: false }],
     },
     { id: 'hall', name: 'Hall', size: 'large', bookCount: 0, shelves: [] },
 ];
@@ -415,7 +416,7 @@ it('keeps the view in the address when selecting a shelf', async () => {
 it('creates a shelf in the open bookcase', async () => {
     const calls = api().on('POST /bookcases/oak/shelves', () => ({
         status: 201,
-        body: { id: 'bottom', bookcaseId: 'oak', name: 'Bottom', bookCount: 0 },
+        body: { id: 'bottom', bookcaseId: 'oak', name: 'Bottom', bookCount: 0, display: false },
     }));
 
     await shown();
@@ -736,7 +737,7 @@ it('puts the shelf actions on the title line of the Wall v2 panel', async () => 
         .getAllByRole('button')
         .map((button) => button.getAttribute('aria-label') ?? button.textContent);
 
-    expect(actions).toEqual(['Rename shelf', 'Add books', 'Move shelf', 'Delete shelf']);
+    expect(actions).toEqual(['Edit shelf', 'Add books', 'Move shelf', 'Delete shelf']);
 });
 
 it('keeps the room of a row of covers and its link for an empty shelf in Wall v2', async () => {
@@ -779,4 +780,134 @@ it('shows a Guest the bookcases and the covers of Wall v2 without any action', a
     ];
 
     expect(buttons).toEqual([]);
+});
+
+const withDisplay: BookcaseDto[] = bookcases.map((bookcase) =>
+    bookcase.id === 'oak'
+        ? {
+              ...bookcase,
+              shelves: bookcase.shelves.map((shelf) =>
+                  shelf.id === 's1' ? { ...shelf, display: true } : shelf,
+              ),
+          }
+        : bookcase,
+);
+
+function displayApi(role: 'owner' | 'guest' = 'owner') {
+    return api(role).on('GET /bookcases', () => ({ status: 200, body: withDisplay }));
+}
+
+it('draws four to six figurines in a display shelf of a Large bookcase of the Wall', async () => {
+    displayApi();
+
+    await shown();
+
+    const figurines = document.querySelectorAll('.display-case__figurine').length;
+
+    expect(figurines).toBeGreaterThanOrEqual(4);
+    expect(figurines).toBeLessThanOrEqual(6);
+});
+
+it('names a display shelf of the Wall as such instead of counting its books', async () => {
+    displayApi();
+
+    await shown();
+
+    expect(screen.getByRole('button', { name: 'Shelf 1 · display shelf' })).toHaveTextContent(
+        'Shelf 1Display',
+    );
+});
+
+it('draws a display shelf as a dotted row in the strip of miniatures', async () => {
+    displayApi();
+
+    await shown();
+
+    expect(
+        [
+            ...Required.at(
+                within(strip()).getAllByRole('button'),
+                0,
+                'the strip shows the Oak bookcase',
+            ).querySelectorAll('.wall-miniature i'),
+        ].map((row) => row.className),
+    ).toEqual(['wall-miniature__display', '']);
+});
+
+it('says a selected display shelf holds no book and offers no way to add books', async () => {
+    const calls = displayApi();
+
+    await shown('/bookshelves?shelf=s1');
+
+    expect(within(panel()).getByText('Display shelf: no books here.')).toBeInTheDocument();
+    expect(within(panel()).queryByRole('button', { name: 'Add books' })).not.toBeInTheDocument();
+    expect(calls.calls.map((call) => call.route)).not.toContain(
+        'GET /books?location=shelf%3As1&sort=shelf&limit=16',
+    );
+});
+
+it('draws the figurines of a display shelf in Wall v2', async () => {
+    displayApi();
+
+    await wallLine();
+
+    expect(document.querySelectorAll('.display-case__figurine').length).toBeGreaterThan(0);
+});
+
+it('saves a shelf as a display shelf from the Edit shelf dialog', async () => {
+    const calls = api().on('PATCH /shelves/s1', () => ({
+        status: 200,
+        body: { id: 's1', bookcaseId: 'oak', name: 'Shelf 1', bookCount: 0, display: true },
+    }));
+
+    await shown('/bookshelves?shelf=s1');
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Edit' }));
+    const dialog = screen.getByRole('dialog', { name: 'Edit shelf' });
+
+    await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Display shelf' }));
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    await screen.findByText('“Shelf 1” is saved.');
+    expect(calls.calls).toContainEqual({
+        route: 'PATCH /shelves/s1',
+        body: { name: 'Shelf 1', display: true },
+    });
+});
+
+it('keeps a shelf with books from becoming a display shelf and says why', async () => {
+    api();
+
+    await shown('/bookshelves?shelf=s3');
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Edit' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Edit shelf' });
+
+    expect(within(dialog).getByRole('checkbox', { name: 'Display shelf' })).toBeDisabled();
+    expect(
+        within(dialog).getByText(
+            'Move the 64 books on Shelf 3 to another shelf before making it a display shelf.',
+        ),
+    ).toBeInTheDocument();
+});
+
+it('explains a refused display shelf when its books arrived in the meantime', async () => {
+    api().on('PATCH /shelves/s1', () => ({
+        status: 409,
+        body: { message: 'Not empty', reason: 'shelf-not-empty', details: { bookCount: 1 } },
+    }));
+
+    await shown('/bookshelves?shelf=s1');
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Edit' }));
+    const dialog = screen.getByRole('dialog', { name: 'Edit shelf' });
+
+    await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Display shelf' }));
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(
+        await within(dialog).findByText(
+            'Move the books on this shelf to another shelf before making it a display shelf.',
+        ),
+    ).toBeInTheDocument();
 });

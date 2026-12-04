@@ -64,8 +64,12 @@ export function ShelfSelect({
                     .map((bookcase) => (
                         <optgroup key={bookcase.id} label={bookcase.name}>
                             {bookcase.shelves.map((shelf) => (
-                                <option key={shelf.id} value={shelf.id}>
-                                    {bookcase.name + ' – ' + shelf.name}
+                                <option key={shelf.id} value={shelf.id} disabled={shelf.display}>
+                                    {shelf.display
+                                        ? t('location.displayOption', {
+                                              name: bookcase.name + ' – ' + shelf.name,
+                                          })
+                                        : bookcase.name + ' – ' + shelf.name}
                                 </option>
                             ))}
                         </optgroup>

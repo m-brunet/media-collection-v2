@@ -22,6 +22,7 @@ describe('ListBookcases', () => {
                         id: shelf.id,
                         bookcaseId: shelf.snapshot.bookcaseId,
                         name: 'Shelf 3',
+                        display: false,
                         bookCount: 1,
                     },
                 ],
