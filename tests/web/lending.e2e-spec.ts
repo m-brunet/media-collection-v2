@@ -163,10 +163,10 @@ describe('Lending', () => {
 });
 
 describe('Lent books shelves', () => {
-    it('shows five covers then the number of other books on the same row', async () => {
+    it('fills one row with covers no wider than 136 px, then the number of other books', async () => {
         const books = [];
 
-        for (const title of ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
+        for (const title of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L']) {
             books.push(await book('Book ' + title));
         }
 
@@ -176,24 +176,36 @@ describe('Lent books shelves', () => {
         await openLoans(page);
 
         const sam = page.getByRole('region', { name: 'Sam Taylor' });
-        const more = sam.getByRole('link', { name: 'See all 7 books lent to Sam Taylor' });
+        const more = sam.getByRole('link', { name: 'See all 12 books lent to Sam Taylor' });
 
         await more.waitFor();
-        const [first, last] = await Promise.all([
-            sam.getByRole('listitem').first().boundingBox(),
-            more.boundingBox(),
-        ]);
+        const list = sam.getByRole('list', { name: 'Sam Taylor' });
 
-        expect(await sam.getByRole('listitem').count()).toBe(6);
-        expect(await more.textContent()).toContain('+2 more');
-        expect(Math.round(last!.y)).toBe(Math.round(first!.y));
+        await expect
+            .poll(async () => {
+                const shelf = await list.boundingBox();
+
+                return (
+                    (await sam.getByRole('listitem').count()) ===
+                    Math.floor((shelf!.width + 20) / (136 + 20))
+                );
+            })
+            .toBe(true);
+        const tiles = await sam.getByRole('listitem').all();
+        const boxes = await Promise.all(tiles.map((tile) => tile.boundingBox()));
+        const shown = tiles.length - 1;
+
+        expect(shown).toBeGreaterThan(4);
+        expect(await more.textContent()).toContain('+' + (12 - shown) + ' more');
+        expect(new Set(boxes.map((box) => Math.round(box!.y))).size).toBe(1);
+        expect(Math.max(...boxes.map((box) => box!.width))).toBeLessThanOrEqual(136.5);
         await capture(page, 'lent-books-more');
     });
 
     it('opens every book of the receiver from the number of other books, none selected', async () => {
         const books = [];
 
-        for (const title of ['A', 'B', 'C', 'D', 'E', 'F']) {
+        for (const title of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L']) {
             books.push(await book('Book ' + title));
         }
 
@@ -202,10 +214,10 @@ describe('Lent books shelves', () => {
 
         await openLoans(page);
 
-        await page.getByRole('link', { name: 'See all 6 books lent to Sam Taylor' }).click();
+        await page.getByRole('link', { name: 'See all 12 books lent to Sam Taylor' }).click();
 
         await page.getByRole('heading', { name: 'Record returns' }).waitFor();
-        expect(await page.getByRole('checkbox').count()).toBe(6);
+        expect(await page.getByRole('checkbox').count()).toBe(12);
         expect(await page.getByRole('checkbox', { checked: true }).count()).toBe(0);
     });
 });
