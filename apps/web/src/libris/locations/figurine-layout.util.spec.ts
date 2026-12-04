@@ -63,11 +63,11 @@ it('never places the same figurine more than twice on a shelf', () => {
     expect(crowded).toEqual([]);
 });
 
-it('keeps two of the same figurine at least two figurines apart', () => {
+it('keeps two of the same figurine at least three figurines apart', () => {
     const shelves = largeShelves();
 
     const close = shelves.filter((names) =>
-        names.some((name, index) => names.slice(index + 1, index + 3).includes(name)),
+        names.some((name, index) => names.slice(index + 1, index + 4).includes(name)),
     );
 
     expect(close).toEqual([]);

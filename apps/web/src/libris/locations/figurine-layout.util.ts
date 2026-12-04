@@ -18,7 +18,7 @@ export class FigurineLayout {
     static readonly roomForFewest = 105;
     static readonly roomForMost = 70;
     static readonly mostCopies = 2;
-    static readonly copiesApart = 3;
+    static readonly copiesApart = 4;
 
     static place(seed: string, width: number, height: number): PlacedFigurine[] {
         const random = FigurineLayout.random(FigurineLayout.hash(seed));
