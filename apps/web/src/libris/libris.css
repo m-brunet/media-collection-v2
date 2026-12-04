@@ -3591,12 +3591,14 @@ a.tag-card__body:hover .tag-card__name {
 .display-case::before {
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: 3;
     background: linear-gradient(
         115deg,
-        transparent 30%,
-        rgb(255 255 255 / 6%) 38%,
-        transparent 46%
+        transparent 0 30%,
+        rgb(255 255 255 / 5%) 30% 36%,
+        transparent 36% 62%,
+        rgb(255 255 255 / 3.5%) 62% 65%,
+        transparent 65%
     );
     pointer-events: none;
     content: '';
@@ -3607,6 +3609,7 @@ a.tag-card__body:hover .tag-card__name {
     right: 0;
     bottom: 0;
     left: 0;
+    z-index: 2;
     height: 3px;
     background: color-mix(in oklab, var(--color-warning) 35%, var(--color-control));
     content: '';
