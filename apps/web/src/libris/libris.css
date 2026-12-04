@@ -910,6 +910,12 @@ button.book-card--batch:disabled {
     list-style: none;
 }
 
+@media (min-width: 1921px) {
+    .collection-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
 .collection-card {
     display: flex;
     flex-direction: column;
@@ -924,16 +930,23 @@ button.book-card--batch:disabled {
 
 .collection-card .cover-fan {
     height: 214px;
-    padding-top: var(--space-5);
+    padding-top: 0;
+    container-type: inline-size;
 }
 
 .collection-card .cover-fan .book-cover {
-    width: 119px;
+    --collection-cover: min(142px, 40cqi);
+
+    width: var(--collection-cover);
     max-width: none;
 }
 
 .collection-card .cover-fan .book-cover + .book-cover {
-    margin-left: clamp(-56px, calc((100vw - 1280px) * 0.16 - 56px), -35px);
+    margin-left: clamp(
+        calc(var(--collection-cover) * -0.47),
+        calc((100cqi - 3 * var(--collection-cover)) / 2 - 24px),
+        calc(var(--collection-cover) * -0.3)
+    );
 }
 
 .collection-card:focus-visible {
