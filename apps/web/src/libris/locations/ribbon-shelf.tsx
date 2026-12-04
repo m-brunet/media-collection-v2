@@ -126,7 +126,7 @@ export function RibbonShelf({
                     <p className="muted">{t('shelf.empty')}</p>
                 ) : ribbon.failure ? (
                     <Notice tone="error">{t(ribbon.failure)}</Notice>
-                ) : shown.length < page.count || ribbon.total === null ? (
+                ) : shown.length === 0 || ribbon.total === null ? (
                     <LoadingState label={t('books.loading')} />
                 ) : (
                     <>

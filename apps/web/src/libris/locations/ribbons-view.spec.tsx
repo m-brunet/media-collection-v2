@@ -201,6 +201,19 @@ it('loads and shows the next covers with the arrow', async () => {
     ]).toEqual([expect.anything(), expect.arrayContaining([route('s3', 24)])]);
 });
 
+it('keeps the covers it has while the next ones load', async () => {
+    api().on(route('s3', 24), () => new Promise(() => {}));
+    show();
+    await shelf3();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next books of Shelf 3' }));
+
+    expect([
+        within(await shelf3()).getByRole('link', { name: 'Book 13 · Author 13' }),
+        screen.queryByRole('status'),
+    ]).toEqual([expect.anything(), null]);
+});
+
 it('moves back along the shelf once the strip has moved', async () => {
     api();
     show();
