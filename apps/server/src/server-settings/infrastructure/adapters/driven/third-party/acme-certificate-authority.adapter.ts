@@ -18,6 +18,10 @@ type OrderRequest = Parameters<AcmeSession['createOrder']>[0];
 // allows for one), classic (90 days today) for a domain name. A renewal of the same name is ordered
 // through ARI (RFC 9773, `replaces`), which Let's Encrypt exempts from every rate limit.
 export class AcmeCertificateAuthority implements CertificateAuthority {
+    // Let's Encrypt recommends P-384 (or RSA-3072) for certificate keys; acme-client creates an
+    // RSA-2048 key for a CSR given none.
+    private static readonly keyCurve = 'P-384';
+
     constructor(
         private readonly connector: AcmeConnector,
         private readonly accountKey: AcmeAccountKey,
@@ -47,7 +51,8 @@ export class AcmeCertificateAuthority implements CertificateAuthority {
                 return proven;
             }
 
-            const [key, request] = await acme.crypto.createCsr({ altNames: [subject.name] });
+            const key = await acme.crypto.createPrivateEcdsaKey(AcmeCertificateAuthority.keyCurve);
+            const [, request] = await acme.crypto.createCsr({ altNames: [subject.name] }, key);
             const finalized = await client.finalizeOrder(order, request);
             const chain = await client.getCertificate(finalized);
             const leaf = new X509Certificate(chain);
