@@ -3,7 +3,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { generate } from 'selfsigned';
-import { AuthorityKeyIdentifierExtension, X509CertificateGenerator } from '@peculiar/x509';
+import { createPrivateKey, createPublicKey } from 'node:crypto';
+import {
+    AuthorityKeyIdentifierExtension,
+    Pkcs10CertificateRequest,
+    X509CertificateGenerator,
+} from '@peculiar/x509';
 import { PrivateStorage } from '../../../../../shared/infrastructure/adapters/driven/filesystem/private-storage.adapter.js';
 import { AcmeAccountKey } from '../filesystem/acme-account-key.adapter.js';
 import { TlsAlpnChallenges } from '../security/tls-alpn-challenges.adapter.js';
@@ -42,6 +47,7 @@ async function currentChain(keyId: string | null = '69885b6b87464041e1b37b847ba0
 class ScriptedSession {
     readonly orders: unknown[] = [];
     readonly requested: unknown[] = [];
+    readonly finalized: Buffer[] = [];
     challengeWaiting = false;
     orderFailure: Error | null = null;
     replacesFailure: Error | null = null;
@@ -100,7 +106,9 @@ class ScriptedSession {
         }
     }
 
-    async finalizeOrder() {
+    async finalizeOrder(_order: unknown, request: Buffer) {
+        this.finalized.push(request);
+
         return { certificate: 'certificate' };
     }
 
@@ -153,6 +161,28 @@ it('gives the new private key with the certificate', async () => {
     const issue = await authority.issue(ip, null);
 
     expect(issue.outcome === 'issued' && issue.certificate.key).toContain('PRIVATE KEY');
+});
+it('gives an ECDSA P-384 private key', async () => {
+    const { authority } = await authorityWith();
+
+    const issue = await authority.issue(ip, null);
+    const key = createPrivateKey(issue.outcome === 'issued' ? issue.certificate.key : '');
+
+    expect([key.asymmetricKeyType, key.asymmetricKeyDetails?.namedCurve]).toEqual([
+        'ec',
+        'secp384r1',
+    ]);
+});
+it('requests the certificate for the key it gives', async () => {
+    const { authority, session } = await authorityWith();
+
+    const issue = await authority.issue(domain, null);
+    const given = createPublicKey(issue.outcome === 'issued' ? issue.certificate.key : '');
+    const requested = new Pkcs10CertificateRequest(session.finalized[0]!.toString());
+
+    expect(Buffer.from(requested.publicKey.rawData)).toEqual(
+        given.export({ type: 'spki', format: 'der' }),
+    );
 });
 it('offers the challenge answer while Let’s Encrypt checks, then withdraws it', async () => {
     const { authority, session, challenges } = await authorityWith();
