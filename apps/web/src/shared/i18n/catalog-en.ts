@@ -26,6 +26,8 @@ export const en = {
     'signIn.password': 'Password',
     'signIn.passwordPlaceholder': 'Enter your password',
     'signIn.submit': 'Sign in',
+    'signIn.staySignedIn': 'Keep me signed in on this computer',
+    'signIn.staySignedInHint': 'For 30 days, in this window only.',
     'signIn.failed': 'Incorrect username or password.',
     'signIn.accountsByAdmin': 'Accounts are created by your library administrator.',
     'password.setupTitle': 'Choose your own password',

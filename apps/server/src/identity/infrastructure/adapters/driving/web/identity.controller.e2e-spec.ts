@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TestApp } from '../../../../../../../../tests/api/setup/test-app.js';
 import { UserFixture } from '../../../../../../../../tests/api/fixtures/user.fixture.js';
+import type { Client } from '../../../../../../../../tests/api/client.js';
+import { desktopWindow } from '../../../../../../../../tests/api/client.js';
 
 let app: TestApp;
 const admin = new UserFixture({ username: 'administrator', role: 'admin' });
@@ -19,6 +21,156 @@ beforeEach(async () => {
 });
 afterEach(async () => {
     await app?.teardown();
+});
+
+const thirtyDays = 'Max-Age=2592000';
+const oneDay = 'Max-Age=86400';
+
+function sessionCookie(response: { headers: { 'set-cookie'?: string[] } }): string | undefined {
+    return response.headers['set-cookie']?.find((cookie) => cookie.startsWith('app_auth='));
+}
+
+async function keptDesktopClient(): Promise<Client> {
+    const client = app.client();
+
+    await client.prepare();
+    await client.call(
+        '/auth/login',
+        'POST',
+        { username: member.username, password: member.password, staySignedIn: true },
+        { headers: desktopWindow },
+    );
+
+    return client;
+}
+
+describe('GET /api/auth/options', () => {
+    it('reports the desktop window', async () => {
+        const client = app.client();
+
+        const response = await client.call('/auth/options', 'GET', undefined, {
+            headers: desktopWindow,
+        });
+
+        expect(response.status).toBe(200);
+        expect(response.body).toEqual({ desktopWindow: true });
+    });
+    it('reports a browser as outside the desktop window', async () => {
+        const client = app.client();
+
+        const response = await client.call('/auth/options');
+
+        expect(response.status).toBe(200);
+        expect(response.body).toEqual({ desktopWindow: false });
+    });
+    it('refuses a wrong desktop secret', async () => {
+        const client = app.client();
+
+        const response = await client.call('/auth/options', 'GET', undefined, {
+            headers: { 'X-Media-Collection-Desktop': 'guessed' },
+        });
+
+        expect(response.body).toEqual({ desktopWindow: false });
+    });
+});
+describe('POST /api/auth/login keeping the session', () => {
+    it('keeps the desktop window signed in for 30 days', async () => {
+        const client = app.client();
+
+        await client.prepare();
+        const input = { username: member.username, password: member.password, staySignedIn: true };
+
+        const response = await client.call('/auth/login', 'POST', input, {
+            headers: desktopWindow,
+        });
+
+        expect(response.status).toBe(200);
+        expect(sessionCookie(response)).toContain(thirtyDays);
+    });
+    it('keeps a day-long session in the desktop window when not asked', async () => {
+        const client = app.client();
+
+        await client.prepare();
+        const input = { username: member.username, password: member.password, staySignedIn: false };
+
+        const response = await client.call('/auth/login', 'POST', input, {
+            headers: desktopWindow,
+        });
+
+        expect(response.status).toBe(200);
+        expect(sessionCookie(response)).toContain(oneDay);
+    });
+    it('gives a browser a day-long session even when asked', async () => {
+        const client = app.client();
+
+        await client.prepare();
+        const input = { username: member.username, password: member.password, staySignedIn: true };
+
+        const response = await client.call('/auth/login', 'POST', input);
+
+        expect(response.status).toBe(200);
+        expect(sessionCookie(response)).toContain(oneDay);
+    });
+    it('rejects a nonboolean stay-signed-in choice', async () => {
+        const client = app.client();
+
+        await client.prepare();
+        const input = { username: member.username, password: member.password, staySignedIn: 'yes' };
+
+        const response = await client.call('/auth/login', 'POST', input, {
+            headers: desktopWindow,
+        });
+
+        expect(response.status).toBe(400);
+    });
+});
+describe('GET /api/auth/me with a kept session', () => {
+    it('accepts the desktop window two days later', async () => {
+        const client = await keptDesktopClient();
+
+        app.advance(2 * 24 * 60 * 60_000);
+
+        const response = await client.call('/auth/me', 'GET', undefined, {
+            passive: true,
+            headers: desktopWindow,
+        });
+
+        expect(response.status).toBe(200);
+    });
+    it('rejects the kept session 30 days later', async () => {
+        const client = await keptDesktopClient();
+
+        app.advance(30 * 24 * 60 * 60_000);
+
+        const response = await client.call('/auth/me', 'GET', undefined, {
+            passive: true,
+            headers: desktopWindow,
+        });
+
+        expect(response.status).toBe(401);
+    });
+    it('refuses the kept session outside the desktop window', async () => {
+        const client = await keptDesktopClient();
+        const browser = app.client();
+
+        browser.cookies.set('app_auth', client.cookies.get('app_auth')!);
+
+        const response = await browser.call('/auth/me');
+
+        expect(response.status).toBe(401);
+    });
+    it('renews the kept session for another 30 days', async () => {
+        const client = await keptDesktopClient();
+
+        app.advance(60_000);
+
+        const response = await client.call('/auth/me', 'GET', undefined, {
+            headers: desktopWindow,
+        });
+
+        expect(response.status).toBe(200);
+        expect(sessionCookie(response)).toContain(thirtyDays);
+    });
 });
 describe('GET /api/auth/csrf', () => {
     it('returns a signed token cookie with no-store caching', async () => {
@@ -482,6 +634,17 @@ describe('PATCH /api/account/language', () => {
 });
 
 describe('PATCH /api/account/password', () => {
+    it('keeps a kept desktop session for 30 days after the change', async () => {
+        const client = await keptDesktopClient();
+        const input = { currentPassword: member.password, password: 'replacement-password' };
+
+        const response = await client.call('/account/password', 'PATCH', input, {
+            headers: desktopWindow,
+        });
+
+        expect(response.status).toBe(200);
+        expect(sessionCookie(response)).toContain(thirtyDays);
+    });
     it('completes setup, stores a hash, and replaces the cookie', async () => {
         const client = await app.authenticatedClient(restricted);
         const previous = client.cookies.get('app_auth');

@@ -51,6 +51,7 @@ export class RedeemPairingCode implements RedeemPairingCodeUseCase {
                             userId: account.actor.id,
                             version: account.snapshot.tokenVersion,
                             restricted: false,
+                            persistent: false,
                         }),
                     },
                     before: null,

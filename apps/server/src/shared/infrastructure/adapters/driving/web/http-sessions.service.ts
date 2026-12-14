@@ -12,10 +12,10 @@ export class HttpSessions {
         return this.cookie(request, this.names(request).auth);
     }
 
-    set(request: Request, response: Response, token: string): void {
+    set(request: Request, response: Response, token: string, persistent: boolean): void {
         response.cookie(this.names(request).auth, token, {
             ...this.options(request),
-            maxAge: SessionLifetime.milliseconds,
+            maxAge: SessionLifetime.millisecondsFor(persistent),
         });
     }
 

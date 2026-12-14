@@ -11,6 +11,7 @@ export interface Actor {
     mustChangePassword: boolean;
     language: InterfaceLanguage | null;
     sessionVersion?: number;
+    persistentSession?: boolean;
 }
 
 export class ActorAuthorization {

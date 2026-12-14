@@ -83,7 +83,12 @@ export const tokens: SessionTokens = {
             return typeof claims.userId === 'string' &&
                 typeof claims.version === 'number' &&
                 typeof claims.restricted === 'boolean'
-                ? (claims as SessionClaims)
+                ? {
+                      userId: claims.userId,
+                      version: claims.version,
+                      restricted: claims.restricted,
+                      persistent: claims.persistent === true,
+                  }
                 : null;
         } catch {
             return null;

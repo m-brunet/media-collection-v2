@@ -31,7 +31,7 @@ import { HttpSessions } from '../../../shared/infrastructure/adapters/driving/we
 import { LoginLimiter } from '../../../shared/infrastructure/adapters/driving/web/login-limiter.service.js';
 import { AccountsController } from '../adapters/driving/web/accounts.controller.js';
 import { IdentityController } from '../adapters/driving/web/identity.controller.js';
-import { SetupAccess } from '../adapters/driving/web/setup-access.service.js';
+import { DesktopWindow } from '../../../shared/infrastructure/adapters/driving/web/desktop-window.service.js';
 import { SetupController } from '../adapters/driving/web/setup.controller.js';
 import { PairingController } from '../adapters/driving/web/pairing.controller.js';
 import type { PairingAddresses } from '../../application/ports/driven/pairing-addresses.interface.js';
@@ -82,7 +82,7 @@ export class IdentityModule {
         clock: Clock,
         sessions: HttpSessions,
         operations: AuditedOperation,
-        setupAccess: SetupAccess,
+        desktopWindow: DesktopWindow,
         pairing: PhonePairing,
     ): DynamicModule {
         return {
@@ -101,7 +101,7 @@ export class IdentityModule {
                 { provide: IDENTITY_CLOCK, useValue: clock },
                 { provide: IDENTITY_HTTP_SESSIONS, useValue: sessions },
                 { provide: IDENTITY_AUDITED_OPERATION, useValue: operations },
-                { provide: SetupAccess, useValue: setupAccess },
+                { provide: DesktopWindow, useValue: desktopWindow },
                 { provide: IDENTITY_PAIRING_CODES, useValue: pairing.codes },
                 { provide: IDENTITY_PAIRING_SECRETS, useValue: pairing.secrets },
                 { provide: IDENTITY_PAIRING_ADDRESSES, useValue: pairing.addresses },

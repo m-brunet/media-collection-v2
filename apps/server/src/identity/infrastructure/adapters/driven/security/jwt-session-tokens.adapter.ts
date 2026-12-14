@@ -13,13 +13,17 @@ export class JwtSessionTokens implements SessionTokens {
     async issue(claims: SessionClaims): Promise<string> {
         const now = Math.floor(this.clock.now().getTime() / 1000);
 
-        return new SignJWT({ version: claims.version, restricted: claims.restricted })
+        return new SignJWT({
+            version: claims.version,
+            restricted: claims.restricted,
+            persistent: claims.persistent,
+        })
             .setProtectedHeader({ alg: 'HS256' })
             .setSubject(claims.userId)
             .setIssuer('media-collection')
             .setAudience('media-collection-web')
             .setIssuedAt(now)
-            .setExpirationTime(now + SessionLifetime.seconds)
+            .setExpirationTime(now + SessionLifetime.secondsFor(claims.persistent))
             .sign(this.key);
     }
 
@@ -35,7 +39,8 @@ export class JwtSessionTokens implements SessionTokens {
             if (
                 typeof payload.sub !== 'string' ||
                 typeof payload.version !== 'number' ||
-                typeof payload.restricted !== 'boolean'
+                typeof payload.restricted !== 'boolean' ||
+                !['boolean', 'undefined'].includes(typeof payload.persistent)
             ) {
                 return null;
             }
@@ -44,6 +49,7 @@ export class JwtSessionTokens implements SessionTokens {
                 userId: payload.sub,
                 version: payload.version,
                 restricted: payload.restricted,
+                persistent: payload.persistent === true,
             };
         } catch {
             return null;

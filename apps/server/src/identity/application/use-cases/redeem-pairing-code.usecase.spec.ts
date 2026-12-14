@@ -63,6 +63,7 @@ describe('RedeemPairingCode', () => {
             userId: 'admin',
             version: 3,
             restricted: false,
+            persistent: false,
         });
     });
     it('marks the code used', async () => {

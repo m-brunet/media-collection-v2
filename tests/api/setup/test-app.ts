@@ -46,7 +46,7 @@ import { ScriptedLookupSources } from '../fixtures/scripted-lookup-sources.js';
 import { AppearanceModule } from '../../../apps/server/src/appearance/infrastructure/config/appearance.module.js';
 import { KyselyAppearanceRepository } from '../../../apps/server/src/appearance/infrastructure/adapters/driven/persistence/kysely-appearance.repository.js';
 import { KyselyIconSetRepository } from '../../../apps/server/src/appearance/infrastructure/adapters/driven/persistence/kysely-icon-set.repository.js';
-import { SetupAccess } from '../../../apps/server/src/identity/infrastructure/adapters/driving/web/setup-access.service.js';
+import { DesktopWindow } from '../../../apps/server/src/shared/infrastructure/adapters/driving/web/desktop-window.service.js';
 import { KyselyPairingCodeRepository } from '../../../apps/server/src/identity/infrastructure/adapters/driven/persistence/kysely-pairing-code.repository.js';
 import { CryptoPairingSecrets } from '../../../apps/server/src/identity/infrastructure/adapters/driven/security/crypto-pairing-secrets.adapter.js';
 import { BooksModule } from '../../../apps/server/src/books/infrastructure/config/books.module.js';
@@ -203,6 +203,7 @@ export class TestApp {
             const authentication = new AuthenticateSession(accounts, tokens);
             const renewal = new RenewSession(accounts, tokens);
             const sessions = new HttpSessions(secret, HttpApplication.uploadPaths);
+            const desktopWindow = new DesktopWindow('test-desktop-token');
             const operations = new AuditedOperation(
                 database.connections,
                 new KyselyAuditTrail(database.connections, ids),
@@ -235,7 +236,7 @@ export class TestApp {
                         clock,
                         sessions,
                         operations,
-                        new SetupAccess('test-setup-token'),
+                        desktopWindow,
                         {
                             codes: new KyselyPairingCodeRepository(database.connections),
                             secrets: new CryptoPairingSecrets(),
@@ -379,7 +380,13 @@ export class TestApp {
                 new ExpressAdapter(HttpApplication.create(sessions)),
                 { logger: false, bodyParser: false },
             );
-            HttpApplicationModule.configure(this.application, authentication, renewal, sessions);
+            HttpApplicationModule.configure(
+                this.application,
+                authentication,
+                renewal,
+                sessions,
+                desktopWindow,
+            );
             await this.application.listen(0, '127.0.0.1');
             this.base = await this.application.getUrl();
         } catch (error) {

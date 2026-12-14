@@ -30,6 +30,8 @@ export const fr = {
     'signIn.password': 'Mot de passe',
     'signIn.passwordPlaceholder': 'Saisissez votre mot de passe',
     'signIn.submit': 'Se connecter',
+    'signIn.staySignedIn': 'Rester connecté sur cet ordinateur',
+    'signIn.staySignedInHint': 'Pendant 30 jours, dans cette fenêtre uniquement.',
     'signIn.failed': 'Nom d’utilisateur ou mot de passe incorrect.',
     'signIn.accountsByAdmin': 'Les comptes sont créés par l’administrateur de votre bibliothèque.',
     'password.setupTitle': 'Choisissez votre mot de passe',

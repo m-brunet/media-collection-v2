@@ -1,13 +1,13 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { Request } from 'express';
 
-export class SetupAccess {
-    static readonly header = 'x-media-collection-setup';
+export class DesktopWindow {
+    static readonly header = 'x-media-collection-desktop';
 
     constructor(private readonly secret: string | null) {}
 
     allows(request: Request): boolean {
-        const supplied = request.get(SetupAccess.header);
+        const supplied = request.get(DesktopWindow.header);
 
         if (!this.secret || !supplied) {
             return false;
