@@ -14,6 +14,7 @@ export class FakeApi {
         this.on('GET /auth/csrf', () => ({ status: 200, body: { token: 'csrf' } }));
         this.on('GET /auth/me', () => ({ status: 401, body: { message: 'Sign in' } }));
         this.on('GET /setup', () => ({ status: 200, body: { required: false, allowed: true } }));
+        this.on('GET /auth/options', () => ({ status: 200, body: { desktopWindow: false } }));
         this.on('GET /appearance', () => ({ status: 200, body: { colorScheme: 'spring-green' } }));
         this.on('GET /books', () => ({ status: 200, body: { total: 0, items: [] } }));
         this.on('GET /overview', () => ({
@@ -40,6 +41,10 @@ export class FakeApi {
 
     firstLaunch(allowed = true): this {
         return this.on('GET /setup', () => ({ status: 200, body: { required: true, allowed } }));
+    }
+
+    desktopWindow(): this {
+        return this.on('GET /auth/options', () => ({ status: 200, body: { desktopWindow: true } }));
     }
 
     signedIn(account: Account): this {

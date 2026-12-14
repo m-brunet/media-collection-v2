@@ -25,7 +25,7 @@ interface SessionValue {
     pairingExpired: boolean;
     setupAllowed: boolean;
     completeSetup(username: string, password: string): Promise<void>;
-    signIn(username: string, password: string): Promise<void>;
+    signIn(username: string, password: string, staySignedIn: boolean): Promise<void>;
     signOut(): Promise<void>;
     update(account: Account): void;
     chooseLanguage(language: Language): Promise<void>;
@@ -89,18 +89,21 @@ export function SessionProvider({
         return () => window.removeEventListener('session-expired', end);
     }, [pairing]);
 
-    const signIn = useCallback(async (username: string, password: string) => {
-        const current = await api.request<Account>('/auth/login', {
-            method: 'POST',
-            body: { username, password },
-        });
+    const signIn = useCallback(
+        async (username: string, password: string, staySignedIn: boolean) => {
+            const current = await api.request<Account>('/auth/login', {
+                method: 'POST',
+                body: { username, password, staySignedIn },
+            });
 
-        signedIn.current = true;
-        setAccount(current);
-        setStatus('signed-in');
-        setExpired(false);
-        setPairingExpired(false);
-    }, []);
+            signedIn.current = true;
+            setAccount(current);
+            setStatus('signed-in');
+            setExpired(false);
+            setPairingExpired(false);
+        },
+        [],
+    );
     const completeSetup = useCallback(async (username: string, password: string) => {
         const current = await api.request<Account>('/setup', {
             method: 'POST',

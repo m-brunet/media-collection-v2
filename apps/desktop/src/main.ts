@@ -15,7 +15,7 @@ import { DesktopConfigurationParser } from './configuration.util.js';
 import { ConfigurationFile } from './configuration-file.adapter.js';
 import { DevelopmentDataGuard } from './development-data-guard.util.js';
 import { BackendProcess } from './backend-process.adapter.js';
-import { SetupRequestSigner } from './setup-request-signer.adapter.js';
+import { DesktopRequestSigner } from './desktop-request-signer.adapter.js';
 import { MaintenanceWindow } from './maintenance-window.adapter.js';
 import { KeepAwake } from './keep-awake.adapter.js';
 import { DesktopLanguage } from './desktop-language.util.js';
@@ -71,7 +71,7 @@ const tray = launchAtStartup
           hiddenWindows ? () => new HiddenTray() : (iconPath) => new Tray(iconPath),
       )
     : undefined;
-const setupSigner = new SetupRequestSigner();
+const desktopSigner = new DesktopRequestSigner();
 const keepAwake = new KeepAwake();
 const backupFolder = new BackupFolder(app.getPath('documents'));
 const aboutWindow = new AboutWindow({
@@ -235,7 +235,7 @@ async function launch(options: ReturnType<typeof DesktopConfigurationParser.pars
                 webDirectory: join(directory, '../../web'),
                 development: !app.isPackaged,
                 defaultPorts: DesktopConfigurationParser.defaultPorts(app.isPackaged),
-                setupToken: setupSigner.secret,
+                desktopToken: desktopSigner.secret,
             });
 
             if (ready.type !== 'ready') {
@@ -272,7 +272,7 @@ async function launch(options: ReturnType<typeof DesktopConfigurationParser.pars
                 event.preventDefault();
                 window?.setTitle(label.of(title));
             });
-            setupSigner.attach(window, new URL(url).origin);
+            desktopSigner.attach(window, new URL(url).origin);
             window.webContents.setWindowOpenHandler(({ url: target }) => {
                 if (/^https?:\/\//.test(target)) {
                     void shell.openExternal(target);

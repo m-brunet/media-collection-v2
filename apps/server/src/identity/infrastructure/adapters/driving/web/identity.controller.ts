@@ -8,14 +8,19 @@ import type { LoginUseCase } from '../../../../application/ports/driving/login-u
 import type { SessionRenewal } from '../../../../../shared/application/ports/driving/session-renewal.interface.js';
 import type { AuthenticatedRequest } from '../../../../../shared/infrastructure/adapters/driving/web/api-guard.js';
 import { Access } from '../../../../../shared/infrastructure/adapters/driving/web/api-guard.js';
+import { DesktopWindow } from '../../../../../shared/infrastructure/adapters/driving/web/desktop-window.service.js';
 import { HttpSessions } from '../../../../../shared/infrastructure/adapters/driving/web/http-sessions.service.js';
 import { LoginLimiter } from '../../../../../shared/infrastructure/adapters/driving/web/login-limiter.service.js';
 import type { Actor } from '../../../../../shared/domain/actor.helper.js';
-import type { Account } from '../../../../../../../../packages/contracts/src/http.js';
+import type {
+    Account,
+    SignInOptions,
+} from '../../../../../../../../packages/contracts/src/http.js';
 
 const loginSchema = z.strictObject({
     username: z.string().min(1).max(40),
     password: z.string().min(1).max(128),
+    staySignedIn: z.boolean().optional(),
 });
 const usernameSchema = z.strictObject({
     username: z.string().min(3).max(40),
@@ -39,7 +44,14 @@ export class IdentityController {
         private readonly sessions: HttpSessions,
         private readonly limiter: LoginLimiter,
         @Inject('IDENTITY_SESSION_RENEWAL') private readonly renewal: SessionRenewal,
+        private readonly desktop: DesktopWindow,
     ) {}
+
+    @Get('auth/options')
+    @Access('public')
+    options(@Req() request: Request): SignInOptions {
+        return { desktopWindow: this.desktop.allows(request) };
+    }
 
     @Get('auth/csrf')
     @Access('public')
@@ -58,9 +70,10 @@ export class IdentityController {
         @Res({ passthrough: true }) response: Response,
     ) {
         this.limiter.check(request);
-        const result = await this.login.execute(input.username, input.password);
+        const persistent = input.staySignedIn === true && this.desktop.allows(request);
+        const result = await this.login.execute(input.username, input.password, persistent);
 
-        this.sessions.set(request, response, result.token);
+        this.sessions.set(request, response, result.token, persistent);
 
         return this.dto(result.actor);
     }
@@ -101,8 +114,14 @@ export class IdentityController {
             input.currentPassword ?? null,
             input.password,
         );
+        const persistent = request.actor.persistentSession === true;
 
-        this.sessions.set(request, response, await this.renewal.renew(actor));
+        this.sessions.set(
+            request,
+            response,
+            await this.renewal.renew({ ...actor, persistentSession: persistent }),
+            persistent,
+        );
 
         return this.dto(actor);
     }

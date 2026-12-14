@@ -14,7 +14,7 @@ export type WorkerRequest =
           defaultPorts: { http: number; https: number };
           webDirectory: string;
           development: boolean;
-          setupToken: string;
+          desktopToken: string;
       }
     | { type: 'maintenance-status'; dataDirectory: string; version: string }
     | { type: 'recover'; dataDirectory: string; version: string; password: string }

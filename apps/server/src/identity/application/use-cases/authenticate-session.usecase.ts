@@ -26,6 +26,7 @@ export class AuthenticateSession implements Authentication {
         return {
             ...user.actor,
             sessionVersion: claims.version,
+            persistentSession: claims.persistent,
             mustChangePassword: user.actor.mustChangePassword || claims.restricted,
         };
     }

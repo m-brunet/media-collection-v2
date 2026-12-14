@@ -49,7 +49,7 @@ export class PairingController {
         const result = await this.redeem.execute(input.code);
         const { id, username, role, mustChangePassword, language } = result.actor;
 
-        this.sessions.set(request, response, result.token);
+        this.sessions.set(request, response, result.token, false);
 
         return { id, username, role, mustChangePassword, language };
     }

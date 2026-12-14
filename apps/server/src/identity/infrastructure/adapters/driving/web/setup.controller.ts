@@ -4,10 +4,10 @@ import { z } from 'zod';
 import type { CompleteSetupUseCase } from '../../../../application/ports/driving/complete-setup-use-case.interface.js';
 import type { SetupStatusUseCase } from '../../../../application/ports/driving/setup-status-use-case.interface.js';
 import { Access } from '../../../../../shared/infrastructure/adapters/driving/web/api-guard.js';
+import { DesktopWindow } from '../../../../../shared/infrastructure/adapters/driving/web/desktop-window.service.js';
 import { HttpSessions } from '../../../../../shared/infrastructure/adapters/driving/web/http-sessions.service.js';
 import { Failure } from '../../../../../shared/domain/exceptions/failure.js';
 import type { Account, SetupStatus } from '../../../../../../../../packages/contracts/src/http.js';
-import { SetupAccess } from './setup-access.service.js';
 
 const setupSchema = z.strictObject({
     username: z.string().min(3).max(40),
@@ -20,7 +20,7 @@ export class SetupController {
         @Inject('IDENTITY_SETUP_STATUS') private readonly status: SetupStatusUseCase,
         @Inject('IDENTITY_COMPLETE_SETUP') private readonly setup: CompleteSetupUseCase,
         private readonly sessions: HttpSessions,
-        private readonly access: SetupAccess,
+        private readonly desktop: DesktopWindow,
     ) {}
 
     @Get()
@@ -28,7 +28,7 @@ export class SetupController {
     async read(@Req() request: Request): Promise<SetupStatus> {
         const { required } = await this.status.execute();
 
-        return { required, allowed: this.access.allows(request) };
+        return { required, allowed: this.desktop.allows(request) };
     }
 
     @Post()
@@ -39,7 +39,7 @@ export class SetupController {
         @Req() request: Request,
         @Res({ passthrough: true }) response: Response,
     ): Promise<Account> {
-        if (!this.access.allows(request)) {
+        if (!this.desktop.allows(request)) {
             throw new Failure(
                 'forbidden',
                 'Finish setup in the Media Collection desktop window.',
@@ -49,7 +49,7 @@ export class SetupController {
 
         const result = await this.setup.execute(input);
 
-        this.sessions.set(request, response, result.token);
+        this.sessions.set(request, response, result.token, false);
         const { id, username, role, mustChangePassword, language } = result.actor;
 
         return { id, username, role, mustChangePassword, language };

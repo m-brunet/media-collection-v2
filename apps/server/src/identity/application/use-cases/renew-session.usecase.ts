@@ -24,6 +24,7 @@ export class RenewSession implements SessionRenewal {
             userId: actor.id,
             version: user.snapshot.tokenVersion,
             restricted: actor.mustChangePassword,
+            persistent: actor.persistentSession === true,
         });
     }
 }

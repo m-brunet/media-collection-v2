@@ -63,7 +63,7 @@ import { KyselyCoverFileCleanup } from '../../maintenance/infrastructure/adapter
 import { StoredKeptCoverArchive } from '../../maintenance/infrastructure/adapters/driven/persistence/stored-kept-cover-archive.adapter.js';
 import { KyselyKeptCoverCount } from '../../maintenance/infrastructure/adapters/driven/persistence/kysely-kept-cover-count.adapter.js';
 import { FileCoverStorage } from '../../books/infrastructure/adapters/driven/filesystem/file-cover-storage.adapter.js';
-import { SetupAccess } from '../../identity/infrastructure/adapters/driving/web/setup-access.service.js';
+import { DesktopWindow } from '../../shared/infrastructure/adapters/driving/web/desktop-window.service.js';
 import { KyselyPairingCodeRepository } from '../../identity/infrastructure/adapters/driven/persistence/kysely-pairing-code.repository.js';
 import { CryptoPairingSecrets } from '../../identity/infrastructure/adapters/driven/security/crypto-pairing-secrets.adapter.js';
 
@@ -77,7 +77,7 @@ export interface BackendOptions {
     development?: boolean;
     clock?: Clock;
     lookupAddresses?: LookupAddresses;
-    setupToken?: string;
+    desktopToken?: string;
     internetAccess?: {
         router: RouterGateway;
         authority: CertificateAuthority;
@@ -173,6 +173,7 @@ export class BackendRuntime {
             const authentication = new AuthenticateSession(accounts, tokens);
             const renewal = new RenewSession(accounts, tokens);
             const sessions = new HttpSessions(secret, HttpApplication.uploadPaths);
+            const desktopWindow = new DesktopWindow(options.desktopToken ?? null);
             const keptCoverStore = new KyselyKeptCoverStore(database.connections);
             const tls = new FileTlsStore(
                 database.connections,
@@ -267,7 +268,7 @@ export class BackendRuntime {
                             clock,
                             sessions,
                             operations,
-                            new SetupAccess(options.setupToken ?? null),
+                            desktopWindow,
                             {
                                 codes: new KyselyPairingCodeRepository(database.connections),
                                 secrets: new CryptoPairingSecrets(),
@@ -361,7 +362,7 @@ export class BackendRuntime {
                 new ExpressAdapter(application),
                 { logger: false, bodyParser: false, abortOnError: false },
             );
-            HttpApplicationModule.configure(nest, authentication, renewal, sessions);
+            HttpApplicationModule.configure(nest, authentication, renewal, sessions, desktopWindow);
             await nest.init();
             options.onKeepAwake?.(await keepAwake.read());
             http = createHttpServer(application);

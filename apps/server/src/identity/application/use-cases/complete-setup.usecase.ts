@@ -67,7 +67,12 @@ export class CompleteSetup implements CompleteSetupUseCase {
 
         return {
             actor: user.actor,
-            token: await this.tokens.issue({ userId: id, version: 0, restricted: false }),
+            token: await this.tokens.issue({
+                userId: id,
+                version: 0,
+                restricted: false,
+                persistent: false,
+            }),
         };
     }
 }

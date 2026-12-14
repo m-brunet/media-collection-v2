@@ -23,10 +23,35 @@ describe('Login', () => {
             AuditDoubles.auditedOperation(new MemoryAuditTrail()),
         );
 
-        const result = await subject.execute(' owner ', 'old-password');
+        const result = await subject.execute(' owner ', 'old-password', false);
 
         expect(result.actor.mustChangePassword).toBe(true);
-        expect(JSON.parse(result.token)).toEqual({ userId: 'owner', version: 0, restricted: true });
+        expect(JSON.parse(result.token)).toEqual({
+            userId: 'owner',
+            version: 0,
+            restricted: true,
+            persistent: false,
+        });
+    });
+    it('issues persistent session claims when asked to keep the session', async () => {
+        const users = new MemoryUsers();
+
+        await users.create(IdentityDoubles.user());
+        const subject = new Login(
+            users,
+            passwords,
+            tokens,
+            AuditDoubles.auditedOperation(new MemoryAuditTrail()),
+        );
+
+        const result = await subject.execute('owner', 'old-password', true);
+
+        expect(JSON.parse(result.token)).toEqual({
+            userId: 'owner',
+            version: 0,
+            restricted: false,
+            persistent: true,
+        });
     });
     it('requires the exact letter case of the username', async () => {
         const users = new MemoryUsers();
@@ -39,7 +64,7 @@ describe('Login', () => {
             AuditDoubles.auditedOperation(new MemoryAuditTrail()),
         );
 
-        const result = subject.execute('OWNER', 'old-password');
+        const result = subject.execute('OWNER', 'old-password', false);
 
         await expect(result).rejects.toMatchObject({
             code: 'unauthorized',
@@ -57,7 +82,7 @@ describe('Login', () => {
             AuditDoubles.auditedOperation(new MemoryAuditTrail()),
         );
 
-        const result = subject.execute('owner', 'OLD-PASSWORD');
+        const result = subject.execute('owner', 'OLD-PASSWORD', false);
 
         await expect(result).rejects.toMatchObject({ code: 'unauthorized' });
     });
@@ -74,7 +99,7 @@ describe('Login', () => {
             AuditDoubles.auditedOperation(new MemoryAuditTrail()),
         );
 
-        const result = subject.execute(username, password);
+        const result = subject.execute(username, password, false);
 
         await expect(result).rejects.toMatchObject({ code: 'unauthorized' });
     });
@@ -91,7 +116,7 @@ describe('Login', () => {
             AuditDoubles.auditedOperation(new MemoryAuditTrail()),
         );
 
-        const result = subject.execute(username, password);
+        const result = subject.execute(username, password, false);
 
         await expect(result).rejects.toMatchObject({ code: 'unauthorized' });
     });
@@ -109,7 +134,7 @@ describe('Login of deactivated accounts and audit', () => {
             AuditDoubles.auditedOperation(new MemoryAuditTrail()),
         );
 
-        const result = subject.execute('owner', 'old-password');
+        const result = subject.execute('owner', 'old-password', false);
 
         await expect(result).rejects.toMatchObject({
             code: 'unauthorized',
@@ -123,7 +148,7 @@ describe('Login of deactivated accounts and audit', () => {
         await users.create(IdentityDoubles.user());
         const subject = new Login(users, passwords, tokens, AuditDoubles.auditedOperation(trail));
 
-        await subject.execute('owner', 'old-password');
+        await subject.execute('owner', 'old-password', false);
 
         expect(trail.entries).toEqual([
             expect.objectContaining({
@@ -138,7 +163,7 @@ describe('Login of deactivated accounts and audit', () => {
         const trail = new MemoryAuditTrail();
         const subject = new Login(users, passwords, tokens, AuditDoubles.auditedOperation(trail));
 
-        await subject.execute('nobody', 'secret-guess').catch(() => undefined);
+        await subject.execute('nobody', 'secret-guess', false).catch(() => undefined);
 
         expect(trail.entries).toEqual([
             expect.objectContaining({

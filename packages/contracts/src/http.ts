@@ -21,6 +21,10 @@ export interface SetupStatus {
     allowed: boolean;
 }
 
+export interface SignInOptions {
+    desktopWindow: boolean;
+}
+
 export interface PairingLink {
     link: string;
     expiresAt: string;

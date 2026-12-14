@@ -63,6 +63,88 @@ it('explains an incorrect sign-in', async () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect username or password.');
 });
 
+it('offers to keep the desktop window signed in', async () => {
+    new FakeApi().desktopWindow();
+
+    render(<LibrisApp />);
+
+    expect(
+        await screen.findByRole('checkbox', { name: 'Keep me signed in on this computer' }),
+    ).not.toBeChecked();
+    expect(screen.getByText('For 30 days, in this window only.')).toBeInTheDocument();
+});
+
+it('does not offer to keep a browser signed in', async () => {
+    const api = new FakeApi();
+
+    render(<LibrisApp />);
+
+    await vi.waitFor(() =>
+        expect(api.calls.map((call) => call.route)).toContain('GET /auth/options'),
+    );
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+});
+
+it('fills in the username and choice remembered in the desktop window', async () => {
+    window.localStorage.setItem(
+        'media-collection.sign-in',
+        JSON.stringify({ username: 'alex', staySignedIn: true }),
+    );
+    new FakeApi().desktopWindow();
+
+    render(<LibrisApp />);
+
+    expect(
+        await screen.findByRole('checkbox', { name: 'Keep me signed in on this computer' }),
+    ).toBeChecked();
+    expect(screen.getByLabelText(/Username/)).toHaveValue('alex');
+});
+
+it('keeps the desktop window signed in and remembers the username', async () => {
+    const api = new FakeApi()
+        .desktopWindow()
+        .on('POST /auth/login', () => ({ status: 200, body: account() }));
+
+    render(<LibrisApp />);
+    await userEvent.click(
+        await screen.findByRole('checkbox', { name: 'Keep me signed in on this computer' }),
+    );
+    await userEvent.type(screen.getByLabelText(/Username/), 'alex');
+    await userEvent.type(screen.getByLabelText(/^Password/), 'chosen-password');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    await vi.waitFor(() =>
+        expect(window.localStorage.getItem('media-collection.sign-in')).toBe(
+            '{"username":"alex","staySignedIn":true}',
+        ),
+    );
+    expect(api.calls.find((call) => call.route === 'POST /auth/login')?.body).toEqual({
+        username: 'alex',
+        password: 'chosen-password',
+        staySignedIn: true,
+    });
+});
+
+it('does not remember a browser sign-in', async () => {
+    const api = new FakeApi().on('POST /auth/login', () => ({ status: 200, body: account() }));
+
+    render(<LibrisApp />);
+    await userEvent.type(await screen.findByLabelText(/Username/), 'alex');
+    await userEvent.type(screen.getByLabelText(/^Password/), 'chosen-password');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    await vi.waitFor(() =>
+        expect(api.calls.find((call) => call.route === 'POST /auth/login')?.body).toEqual({
+            username: 'alex',
+            password: 'chosen-password',
+            staySignedIn: false,
+        }),
+    );
+    expect(window.localStorage.getItem('media-collection.sign-in')).toBeNull();
+});
+
 it('requires a temporary password to be replaced before showing the library', async () => {
     new FakeApi().signedIn(account({ mustChangePassword: true }));
 

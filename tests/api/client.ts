@@ -10,7 +10,7 @@ export interface ApiResult<T> {
     headers: import('node:http').IncomingHttpHeaders;
 }
 
-export const desktopWindow = { 'X-Media-Collection-Setup': 'test-setup-token' };
+export const desktopWindow = { 'X-Media-Collection-Desktop': 'test-desktop-token' };
 
 export class Client {
     readonly cookies = new Map<string, string>();

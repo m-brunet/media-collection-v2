@@ -14,7 +14,12 @@ describe('RenewSession', () => {
 
         const result = await subject.renew(actor);
 
-        expect(JSON.parse(result)).toEqual({ userId: 'owner', version: 2, restricted: false });
+        expect(JSON.parse(result)).toEqual({
+            userId: 'owner',
+            version: 2,
+            restricted: false,
+            persistent: false,
+        });
     });
     it('refuses renewal from a stale authenticated actor', async () => {
         const users = new MemoryUsers();
@@ -36,7 +41,12 @@ describe('RenewSession', () => {
 
         const result = await subject.renew(account.actor);
 
-        expect(JSON.parse(result)).toEqual({ userId: 'owner', version: 3, restricted: false });
+        expect(JSON.parse(result)).toEqual({
+            userId: 'owner',
+            version: 3,
+            restricted: false,
+            persistent: false,
+        });
     });
     it('preserves password-change restrictions in renewed claims', async () => {
         const users = new MemoryUsers();
@@ -47,7 +57,29 @@ describe('RenewSession', () => {
 
         const result = await subject.renew(account.actor);
 
-        expect(JSON.parse(result)).toEqual({ userId: 'owner', version: 3, restricted: true });
+        expect(JSON.parse(result)).toEqual({
+            userId: 'owner',
+            version: 3,
+            restricted: true,
+            persistent: false,
+        });
+    });
+    it('keeps a persistent session persistent', async () => {
+        const users = new MemoryUsers();
+        const account = IdentityDoubles.user({ tokenVersion: 2 });
+
+        await users.create(account);
+        const subject = new RenewSession(new AccountLoader(users), tokens);
+        const actor = { ...account.actor, sessionVersion: 2, persistentSession: true };
+
+        const result = await subject.renew(actor);
+
+        expect(JSON.parse(result)).toEqual({
+            userId: 'owner',
+            version: 2,
+            restricted: false,
+            persistent: true,
+        });
     });
     it('rejects renewal when the account no longer exists', async () => {
         const users = new MemoryUsers();

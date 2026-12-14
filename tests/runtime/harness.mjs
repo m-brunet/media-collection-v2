@@ -81,7 +81,7 @@ void app
                     : { httpPort: Number(process.env.APP_TEST_PORT) }),
                 webDirectory: fileURLToPath(new URL('../../dist/apps/web/', import.meta.url)),
                 development: false,
-                setupToken: 'test-setup-token',
+                desktopToken: 'test-desktop-token',
             });
         }
     })

@@ -15,7 +15,11 @@ export class Login implements LoginUseCase {
         private readonly operations: AuditedOperation,
     ) {}
 
-    async execute(username: string, password: string): Promise<{ actor: Actor; token: string }> {
+    async execute(
+        username: string,
+        password: string,
+        persistent: boolean,
+    ): Promise<{ actor: Actor; token: string }> {
         return this.operations.run(
             {
                 category: AccountAudit.signedIn,
@@ -50,6 +54,7 @@ export class Login implements LoginUseCase {
                             userId: user.actor.id,
                             version: user.snapshot.tokenVersion,
                             restricted: user.actor.mustChangePassword,
+                            persistent,
                         }),
                     },
                     before: null,

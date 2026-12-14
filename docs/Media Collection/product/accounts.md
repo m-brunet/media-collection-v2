@@ -18,6 +18,8 @@ The Admin can also sign a phone in to Leaf without typing the password, by scann
 
 Accounts have usernames/passwords, not email, real-name, or civility fields. Usernames keep the letter case chosen for them and sign-in requires that exact spelling, like passwords; outer spaces are ignored. Two accounts cannot have usernames that differ only by letter case. Users may manage their own username/password. Guests cannot change shared books and have no personal notes or reading-status display. They may be household friends in real life, but accounts and lending receivers have no application link.
 
+In the Libris desktop window only, the sign-in form remembers the last username and offers "Keep me signed in on this computer" (off by default, the choice is remembered too). Kept, the session lasts 30 days without use instead of 24 hours, and works only in that window; signing out, a password change, a deactivation or the Admin recovery still end it. Browsers and Leaf keep the 24-hour session and remember nothing. (Decided by the user on 2026-12-14.)
+
 Each user may independently choose English or French without changing other users' language preference.
 
 Task 6 clarification: Guests cannot access the mobile interface, including shopping. Their approved desktop read access and self-account management remain unchanged. Mobile is for Owners/Admin only.

@@ -6,6 +6,7 @@ import type { Actor } from '../../../../domain/actor.helper.js';
 import { ActorAuthorization } from '../../../../domain/actor.helper.js';
 import type { Authentication } from '../../../../application/ports/driving/authentication.interface.js';
 import type { SessionRenewal } from '../../../../application/ports/driving/session-renewal.interface.js';
+import { DesktopWindow } from './desktop-window.service.js';
 import { HttpSessions } from './http-sessions.service.js';
 
 export const Access = (access: 'public' | 'credentials' | 'admin') => SetMetadata('access', access);
@@ -20,6 +21,7 @@ export class ApiGuard implements CanActivate {
         private readonly authentication: Authentication,
         private readonly renewal: SessionRenewal,
         private readonly sessions: HttpSessions,
+        private readonly desktop: DesktopWindow,
     ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -42,6 +44,10 @@ export class ApiGuard implements CanActivate {
 
         request.actor = await this.authentication.authenticate(token);
 
+        if (request.actor.persistentSession && !this.desktop.allows(request)) {
+            throw new UnauthorizedException('Sign in to continue.');
+        }
+
         if (access !== 'credentials') {
             ActorAuthorization.requireReady(request.actor);
         }
@@ -51,7 +57,12 @@ export class ApiGuard implements CanActivate {
         }
 
         if (request.get('x-app-activity') !== 'passive') {
-            this.sessions.set(request, response, await this.renewal.renew(request.actor));
+            this.sessions.set(
+                request,
+                response,
+                await this.renewal.renew(request.actor),
+                request.actor.persistentSession === true,
+            );
         }
 
         return true;

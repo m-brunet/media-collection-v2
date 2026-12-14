@@ -47,6 +47,33 @@ describe('AuthenticateSession', () => {
 
         expect(result.mustChangePassword).toBe(true);
     });
+    it('marks the actor of a persistent session', async () => {
+        const users = new MemoryUsers();
+
+        await users.create(IdentityDoubles.user());
+        const subject = new AuthenticateSession(new AccountLoader(users), tokens);
+        const token = JSON.stringify({
+            userId: 'owner',
+            version: 0,
+            restricted: false,
+            persistent: true,
+        });
+
+        const result = await subject.authenticate(token);
+
+        expect(result.persistentSession).toBe(true);
+    });
+    it('marks the actor of a session without the persistent claim as not persistent', async () => {
+        const users = new MemoryUsers();
+
+        await users.create(IdentityDoubles.user());
+        const subject = new AuthenticateSession(new AccountLoader(users), tokens);
+        const token = JSON.stringify({ userId: 'owner', version: 0, restricted: false });
+
+        const result = await subject.authenticate(token);
+
+        expect(result.persistentSession).toBe(false);
+    });
     it('rejects an expired session', async () => {
         const token = 'expired';
         const users = new MemoryUsers();

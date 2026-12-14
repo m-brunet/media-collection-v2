@@ -51,6 +51,7 @@ describe('CompleteSetup', () => {
             userId: 'first',
             version: 0,
             restricted: false,
+            persistent: false,
         });
     });
     it('records the setup without the password', async () => {
