@@ -16,8 +16,11 @@
     --color-text-muted: var(--scheme-text-muted);
 
     --color-books: var(--scheme-accent);
-    --color-mangas: var(--scheme-accent-secondary);
-    --color-comics: var(--scheme-accent-tertiary);
+    --color-mangas: var(--scheme-accent-tertiary);
+    --color-comics: var(--scheme-accent-secondary);
+
+    --color-finished: var(--scheme-accent);
+    --color-unfinished: var(--scheme-accent-tertiary);
 
     --color-accent: var(--scheme-accent);
     --color-accent-strong: var(--scheme-accent-text);
@@ -189,8 +192,8 @@
     --scheme-text-secondary: #bcbab2;
     --scheme-text-muted: #a6a59e;
     --scheme-accent: #e4c56b;
-    --scheme-accent-secondary: #8bb8ff;
-    --scheme-accent-tertiary: #79d670;
+    --scheme-accent-secondary: #79d670;
+    --scheme-accent-tertiary: #8bb8ff;
     --scheme-accent-background: #2c240c;
     --scheme-accent-text: #f2e2b6;
     --scheme-on-accent: #1a1507;

@@ -6,6 +6,8 @@ import { IconArtwork } from './icon-artwork.util';
 import {
     ArrowLeft,
     ArrowRightLeft,
+    Ban,
+    Circle,
     Inbox,
     LibraryBig,
     SlidersHorizontal,
@@ -86,6 +88,8 @@ const lucide = {
     delete: Trash2,
     search: Search,
     check: Check,
+    'status-unfinished': Circle,
+    'status-dropped': Ban,
     expand: ChevronRight,
     previous: ChevronLeft,
     next: ChevronRight,

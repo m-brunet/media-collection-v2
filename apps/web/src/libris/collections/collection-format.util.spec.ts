@@ -47,16 +47,6 @@ describe('CollectionFormat', () => {
         });
     });
 
-    it('counts the missing volumes of an unfinished collection', () => {
-        const result = CollectionFormat.status(summary());
-
-        expect(result).toEqual({ key: 'collection.statusMissing', values: { count: 8 } });
-    });
-    it('says an unfinished collection without gaps has no known missing volumes', () => {
-        const result = CollectionFormat.status(summary({ missingCount: 0 }));
-
-        expect(result).toEqual({ key: 'collection.statusNoGaps' });
-    });
     it('shows a Finished collection as complete on its own page', () => {
         const result = CollectionFormat.coverage(summary({ status: 'finished', missingCount: 0 }));
 
@@ -81,11 +71,6 @@ describe('CollectionFormat', () => {
         const result = CollectionFormat.label('dropped');
 
         expect(result).toEqual({ key: 'collection.labelDropped' });
-    });
-    it('says a dropped collection is Dropped on its card', () => {
-        const result = CollectionFormat.status(summary({ status: 'dropped', missingCount: 3 }));
-
-        expect(result).toEqual({ key: 'collections.dropped' });
     });
     it('counts the missing volumes on the page of a dropped collection', () => {
         const result = CollectionFormat.coverage(summary({ status: 'dropped', missingCount: 3 }));

@@ -65,11 +65,9 @@ it('shows each collection with its whole-collection counts', async () => {
     const batman = await screen.findByRole('link', { name: /Batman/ });
 
     expect(batman).toHaveTextContent('4 / 12');
-    expect(batman).toHaveTextContent('8 missing · Unfinished');
+    expect(batman).toHaveTextContent('Unfinished');
     expect(batman).toHaveAttribute('href', '/collections/c1');
-    expect(screen.getByRole('link', { name: /Dune/ })).toHaveTextContent(
-        'No known missing volumes · Unfinished',
-    );
+    expect(screen.getByRole('link', { name: /Dune/ })).toHaveTextContent('Unfinished');
     expect(screen.getByRole('link', { name: /Lord of the Rings/ })).toHaveTextContent('Finished');
 });
 
@@ -102,7 +100,7 @@ it('previews a collection with the covers it was given, outside the link name', 
         '/api/books/b1/cover?v=2026-01-01T00%3A00%3A00.000Z',
         '/api/books/b2/cover?v=2026-01-02T00%3A00%3A00.000Z',
     ]);
-    expect(batman).toHaveAccessibleName('Batman, Comics, 4 / 12, 8 missing · Unfinished');
+    expect(batman).toHaveAccessibleName('Batman, Comics, 4 / 12, Unfinished');
 });
 
 it('shows a missing cover placeholder for a collection without previews', async () => {
@@ -116,14 +114,14 @@ it('shows a missing cover placeholder for a collection without previews', async 
     expect(batman).toHaveTextContent('No cover');
 });
 
-it('puts the name and the owned count above the covers and the other counts under them', async () => {
+it('puts the category and the name with the owned count above the covers and the status under them', async () => {
     new FakeApi().signedIn(account()).on('GET /collections', listing([summary()]));
 
     show();
 
     const batman = await screen.findByRole('link', { name: /Batman/ });
 
-    expect(batman).toHaveTextContent(/^Batman4 \/ 12.*No cover.*Comics.*8 missing · Unfinished$/);
+    expect(batman).toHaveTextContent(/^ComicsBatman4 \/ 12.*No cover.*Unfinished$/);
 });
 
 it('invites an Owner to add a book when no collection exists', async () => {
