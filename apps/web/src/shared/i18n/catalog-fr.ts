@@ -872,8 +872,6 @@ export const fr = {
     'collections.missing': '{count} manquants',
     'collections.noGaps': 'Aucun tome manquant connu',
     'collections.unfinished': 'Non terminée',
-    'collections.finished': 'Terminée',
-    'collections.dropped': 'Abandonnée',
     'collections.footnote':
         'Une collection est créée lorsque vous enregistrez un livre avec un nom de collection. Les totaux décrivent toujours la collection entière.',
     'collections.empty':
@@ -885,8 +883,6 @@ export const fr = {
     'collections.loading': 'Chargement des collections…',
     'collections.deleted': '« {name} » a été supprimée. Ses livres ont été conservés.',
     'collection.ownedOf': '{owned} tomes possédés sur {expected} attendus',
-    'collection.statusMissing': '{count} manquants · Non terminée',
-    'collection.statusNoGaps': 'Aucun tome manquant connu · Non terminée',
     'collection.coverageMissing': '{count} manquants',
     'collection.coverageNoGaps': 'Aucun tome manquant connu',
     'collection.coverageComplete': 'Complète',

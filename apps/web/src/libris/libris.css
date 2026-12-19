@@ -869,7 +869,7 @@ button.book-card--batch:disabled {
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    height: 132px;
+    height: 100px;
     margin-bottom: var(--space-4);
     padding-top: var(--space-4);
     overflow: hidden;
@@ -904,9 +904,9 @@ button.book-card--batch:disabled {
 .collection-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-5);
+    gap: var(--space-10) var(--space-12);
     margin: 0;
-    padding: 0;
+    padding: var(--space-3) 0 0;
     list-style: none;
 }
 
@@ -917,6 +917,10 @@ button.book-card--batch:disabled {
 }
 
 .collection-card {
+    --collection-category: var(--color-books);
+    --collection-status: var(--color-unfinished);
+
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -972,9 +976,35 @@ button.book-card--batch:disabled {
     color: var(--color-accent-strong);
 }
 
+.collection-card__category,
+.collection-card__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    color: var(--color-text);
+    font-size: var(--text-base);
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+}
+
 .collection-card__category {
-    color: var(--color-text-secondary);
-    font-size: var(--text-sm);
+    position: absolute;
+    top: 0;
+    right: var(--space-5);
+    transform: translateY(-50%);
+    border: 1px solid var(--collection-category);
+    background: color-mix(in srgb, var(--collection-category) 30%, var(--color-panel));
+}
+
+.collection-card__category--manga {
+    --collection-category: var(--color-mangas);
+}
+
+.collection-card__category--comics {
+    --collection-category: var(--color-comics);
 }
 
 .collection-card__owned {
@@ -983,16 +1013,34 @@ button.book-card--batch:disabled {
 }
 
 .collection-card__status {
-    color: var(--color-text-secondary);
-    font-size: var(--text-sm);
+    align-self: flex-start;
+    margin-top: auto;
+    border: 1px solid color-mix(in srgb, var(--collection-status) 45%, transparent);
+    background: color-mix(in srgb, var(--collection-status) 20%, var(--color-panel));
 }
 
-.collection-card--finished .collection-card__status {
-    color: var(--color-accent);
+.collection-card__status svg {
+    color: var(--collection-status);
 }
 
-.collection-card--dropped .collection-card__owned,
+.collection-card--finished {
+    --collection-status: var(--color-finished);
+}
+
+.collection-card--dropped {
+    --collection-status: var(--color-chart-track);
+}
+
 .collection-card--dropped .collection-card__status {
+    background: var(--color-chart-track);
+    color: var(--color-text-secondary);
+}
+
+.collection-card--dropped .collection-card__status svg {
+    color: var(--color-text-secondary);
+}
+
+.collection-card--dropped .collection-card__owned {
     color: var(--color-text-muted);
 }
 

@@ -826,8 +826,6 @@ export const en = {
     'collections.missing': '{count} missing',
     'collections.noGaps': 'No known missing volumes',
     'collections.unfinished': 'Unfinished',
-    'collections.finished': 'Finished',
-    'collections.dropped': 'Dropped',
     'collections.footnote':
         'Collections are created when you save a book with a collection name. Counts always describe the whole collection.',
     'collections.empty': 'No collections yet. Add a book with a collection name to create one.',
@@ -838,8 +836,6 @@ export const en = {
     'collections.loading': 'Loading collections…',
     'collections.deleted': '“{name}” was deleted. Its books were kept.',
     'collection.ownedOf': '{owned} of {expected} expected volumes Owned',
-    'collection.statusMissing': '{count} missing · Unfinished',
-    'collection.statusNoGaps': 'No known missing volumes · Unfinished',
     'collection.coverageMissing': '{count} missing',
     'collection.coverageNoGaps': 'No known missing volumes',
     'collection.coverageComplete': 'Complete',

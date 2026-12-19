@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import type {
     CollectionListPageDto,
+    CollectionStatus as CollectionState,
     CollectionSummaryDto,
 } from '../../../../../packages/contracts/src/http';
 import { api } from '../../shared/api.util';
@@ -10,7 +11,7 @@ import { useI18n } from '../../shared/i18n/i18n-context';
 import { useSession } from '../../shared/session/session-context';
 import { Button } from '../../shared/ui/button';
 import { ChoiceButtons } from '../../shared/ui/choice-buttons';
-import { Icon } from '../../shared/ui/icon';
+import { Icon, type IconName } from '../../shared/ui/icon';
 import { BookCover } from '../books/book-cover';
 import { BookFormat } from '../../shared/book-form/book-format.util';
 import { PageHeader } from '../../shared/ui/layout';
@@ -23,6 +24,11 @@ import { useListMemory } from '../filters/use-list-memory';
 import { BookFilter } from '../filters/book-filter.util';
 
 const pageSize = 48;
+const statusIcons: Record<CollectionState, IconName> = {
+    unfinished: 'status-unfinished',
+    finished: 'check',
+    dropped: 'status-dropped',
+};
 
 interface Listing {
     query: string;
@@ -51,30 +57,38 @@ function CollectionCovers({ collection }: { collection: CollectionSummaryDto }) 
 
 function CollectionCard({ collection }: { collection: CollectionSummaryDto }) {
     const { t } = useI18n();
-    const message = CollectionFormat.status(collection);
-    const status = t(message.key, message.values);
+    const status = t(CollectionFormat.label(collection.status).key);
     const category = t(BookFormat.category(collection.category));
     const owned = t('collections.owned', {
         owned: collection.ownedCount,
         expected: collection.expectedCount,
     });
-    const modifier =
-        collection.status === 'unfinished' ? '' : ' collection-card--' + collection.status;
 
     return (
         <li>
             <Link
                 to={'/collections/' + collection.id}
-                className={'collection-card' + modifier}
+                className={'collection-card collection-card--' + collection.status}
                 aria-label={[collection.name, category, owned, status].join(', ')}
             >
+                <span
+                    className={
+                        'collection-card__category collection-card__category--' +
+                        collection.category
+                    }
+                >
+                    <Icon name="books" size={16} />
+                    {category}
+                </span>
                 <div className="collection-card__title-container">
                     <span className="collection-card__name">{collection.name}</span>
                     <span className="collection-card__owned">{owned}</span>
                 </div>
                 <CollectionCovers collection={collection} />
-                <span className="collection-card__category">{category}</span>
-                <span className="collection-card__status">{status}</span>
+                <span className="collection-card__status">
+                    <Icon name={statusIcons[collection.status]} size={16} />
+                    {status}
+                </span>
             </Link>
         </li>
     );

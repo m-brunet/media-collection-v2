@@ -46,20 +46,6 @@ export class CollectionFormat {
             : { key: 'collection.expectedRange', values: { from, to } };
     }
 
-    static status(collection: CollectionSummaryDto): Message {
-        if (collection.status === 'finished') {
-            return { key: 'collections.finished' };
-        }
-
-        if (collection.status === 'dropped') {
-            return { key: 'collections.dropped' };
-        }
-
-        return collection.missingCount > 0
-            ? { key: 'collection.statusMissing', values: { count: collection.missingCount } }
-            : { key: 'collection.statusNoGaps' };
-    }
-
     static coverage(collection: CollectionSummaryDto): Message {
         if (collection.status === 'finished') {
             return { key: 'collection.coverageComplete' };
