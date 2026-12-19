@@ -822,7 +822,7 @@ export const en = {
     'collections.statusFinished': 'Finished',
     'collections.sort.nameAsc': 'Name A–Z',
     'collections.sort.nameDesc': 'Name Z–A',
-    'collections.owned': '{owned} / {expected} volumes Owned',
+    'collections.owned': '{owned} / {expected}',
     'collections.missing': '{count} missing',
     'collections.noGaps': 'No known missing volumes',
     'collections.unfinished': 'Unfinished',

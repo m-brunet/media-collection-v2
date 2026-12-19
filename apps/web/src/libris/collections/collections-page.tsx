@@ -68,10 +68,12 @@ function CollectionCard({ collection }: { collection: CollectionSummaryDto }) {
                 className={'collection-card' + modifier}
                 aria-label={[collection.name, category, owned, status].join(', ')}
             >
-                <span className="collection-card__name">{collection.name}</span>
+                <div className="collection-card__title-container">
+                    <span className="collection-card__name">{collection.name}</span>
+                    <span className="collection-card__owned">{owned}</span>
+                </div>
                 <CollectionCovers collection={collection} />
                 <span className="collection-card__category">{category}</span>
-                <span className="collection-card__owned">{owned}</span>
                 <span className="collection-card__status">{status}</span>
             </Link>
         </li>

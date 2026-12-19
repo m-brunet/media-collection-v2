@@ -868,7 +868,7 @@ export const fr = {
     'collections.statusFinished': 'Terminées',
     'collections.sort.nameAsc': 'Nom A–Z',
     'collections.sort.nameDesc': 'Nom Z–A',
-    'collections.owned': '{owned} / {expected} tomes possédés',
+    'collections.owned': '{owned} / {expected}',
     'collections.missing': '{count} manquants',
     'collections.noGaps': 'Aucun tome manquant connu',
     'collections.unfinished': 'Non terminée',

@@ -874,7 +874,7 @@ button.book-card--batch:disabled {
     padding-top: var(--space-4);
     overflow: hidden;
     border-radius: var(--radius-md);
-    background: var(--color-surface);
+    background: var(--color-canvas);
 }
 
 .cover-fan .book-cover {
@@ -952,6 +952,11 @@ button.book-card--batch:disabled {
 .collection-card:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);
+}
+
+.collection-card__title-container {
+    display: flex;
+    justify-content: space-between;
 }
 
 .collection-card__name {
