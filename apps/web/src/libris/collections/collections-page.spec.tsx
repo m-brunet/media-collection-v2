@@ -64,7 +64,7 @@ it('shows each collection with its whole-collection counts', async () => {
 
     const batman = await screen.findByRole('link', { name: /Batman/ });
 
-    expect(batman).toHaveTextContent('4 / 12 volumes Owned');
+    expect(batman).toHaveTextContent('4 / 12');
     expect(batman).toHaveTextContent('8 missing · Unfinished');
     expect(batman).toHaveAttribute('href', '/collections/c1');
     expect(screen.getByRole('link', { name: /Dune/ })).toHaveTextContent(
@@ -102,9 +102,7 @@ it('previews a collection with the covers it was given, outside the link name', 
         '/api/books/b1/cover?v=2026-01-01T00%3A00%3A00.000Z',
         '/api/books/b2/cover?v=2026-01-02T00%3A00%3A00.000Z',
     ]);
-    expect(batman).toHaveAccessibleName(
-        'Batman, Comics, 4 / 12 volumes Owned, 8 missing · Unfinished',
-    );
+    expect(batman).toHaveAccessibleName('Batman, Comics, 4 / 12, 8 missing · Unfinished');
 });
 
 it('shows a missing cover placeholder for a collection without previews', async () => {
@@ -118,16 +116,14 @@ it('shows a missing cover placeholder for a collection without previews', async 
     expect(batman).toHaveTextContent('No cover');
 });
 
-it('puts the name above the covers and the counts under them', async () => {
+it('puts the name and the owned count above the covers and the other counts under them', async () => {
     new FakeApi().signedIn(account()).on('GET /collections', listing([summary()]));
 
     show();
 
     const batman = await screen.findByRole('link', { name: /Batman/ });
 
-    expect(batman).toHaveTextContent(
-        /^Batman.*No cover.*Comics.*4 \/ 12 volumes Owned.*8 missing · Unfinished$/,
-    );
+    expect(batman).toHaveTextContent(/^Batman4 \/ 12.*No cover.*Comics.*8 missing · Unfinished$/);
 });
 
 it('invites an Owner to add a book when no collection exists', async () => {
@@ -194,7 +190,7 @@ it('applies the advanced book filters to the collections, with the whole-collect
     show('/collections?ownership=not-owned');
 
     expect(await screen.findByText('1 of 12 collections')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Batman/ })).toHaveTextContent('4 / 12 volumes Owned');
+    expect(screen.getByRole('link', { name: /Batman/ })).toHaveTextContent('4 / 12');
     expect(screen.getByRole('button', { name: 'Remove the filter Not owned' })).toBeInTheDocument();
     expect(api.calls.map((call) => call.route)).toContain(
         'GET /collections?search=&direction=asc&limit=48&ownership=not-owned&offset=0',
