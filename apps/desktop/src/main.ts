@@ -16,6 +16,7 @@ import { ConfigurationFile } from './configuration-file.adapter.js';
 import { DevelopmentDataGuard } from './development-data-guard.util.js';
 import { BackendProcess } from './backend-process.adapter.js';
 import { DesktopRequestSigner } from './desktop-request-signer.adapter.js';
+import { RightClickPaste } from './right-click-paste.adapter.js';
 import { MaintenanceWindow } from './maintenance-window.adapter.js';
 import { KeepAwake } from './keep-awake.adapter.js';
 import { DesktopLanguage } from './desktop-language.util.js';
@@ -273,6 +274,7 @@ async function launch(options: ReturnType<typeof DesktopConfigurationParser.pars
                 window?.setTitle(label.of(title));
             });
             desktopSigner.attach(window, new URL(url).origin);
+            new RightClickPaste().attach(window.webContents);
             window.webContents.setWindowOpenHandler(({ url: target }) => {
                 if (/^https?:\/\//.test(target)) {
                     void shell.openExternal(target);
