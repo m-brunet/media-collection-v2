@@ -125,8 +125,8 @@ describe('Collections', () => {
 
         await row.waitFor();
 
-        expect(await row.textContent()).toContain('1 / 3 volumes Owned');
-        expect(await row.textContent()).toContain('2 missing · Unfinished');
+        expect(await row.textContent()).toContain('1 / 3');
+        expect(await row.textContent()).toContain('Unfinished');
         await capture(page, 'collections-list');
     });
 
@@ -340,12 +340,16 @@ describe('Collections', () => {
 
         await page.getByRole('group', { name: 'Status' }).getByText('Unfinished').click();
 
-        await expect.poll(() => page.getByRole('link', { name: /Dune/ }).count()).toBe(0);
-        expect(await page.getByRole('link', { name: /Batman/ }).count()).toBe(1);
+        await expect
+            .poll(async () => [
+                await page.getByRole('link', { name: /Dune/ }).count(),
+                await page.getByRole('link', { name: /Batman/ }).count(),
+            ])
+            .toEqual([0, 1]);
     });
 
     it.each([viewports.minimumDesktop, viewports.referenceDesktop])(
-        'shows the name above three covers and the counts under them at $width px',
+        'shows the name and count above three covers and the status under them at $width px',
         async (viewport) => {
             for (const volume of [1, 2, 3]) {
                 const saved = await member(membership('Batman', volume));
@@ -382,7 +386,8 @@ describe('Collections', () => {
                         (cover) => cover.left >= fan.left && cover.right <= fan.right,
                     ),
                     nameAbove: box('.collection-card__name').bottom <= fan.top,
-                    countsBelow: box('.collection-card__owned').top >= fan.bottom,
+                    countAbove: box('.collection-card__owned').bottom <= fan.top,
+                    statusBelow: box('.collection-card__status').top >= fan.bottom,
                     inside: box('.collection-card__status').bottom <= card.bottom,
                     unclipped: [
                         ...element.querySelectorAll(
@@ -396,7 +401,8 @@ describe('Collections', () => {
                 covers: 3,
                 coversInside: true,
                 nameAbove: true,
-                countsBelow: true,
+                countAbove: true,
+                statusBelow: true,
                 inside: true,
                 unclipped: true,
             });

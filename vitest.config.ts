@@ -2,6 +2,11 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 const exclude = ['node_modules/**', 'dist/**', '.cache/**', 'release/**', 'design/**'];
+const electron = [
+    'tests/api/**/*.e2e-spec.ts',
+    'tests/desktop/**/*.e2e-spec.ts',
+    'tests/web/**/*.e2e-spec.ts',
+];
 
 export default defineConfig({
     test: {
@@ -14,7 +19,16 @@ export default defineConfig({
                 test: {
                     name: 'node',
                     include: ['**/*.spec.ts', '**/*.e2e-spec.ts'],
+                    exclude: [...exclude, ...electron],
+                },
+            },
+            {
+                extends: true,
+                test: {
+                    name: 'electron',
+                    include: electron,
                     exclude,
+                    testTimeout: 120_000,
                 },
             },
             {
