@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { account, deviceLanguages, FakeApi } from '../../testing/fake-api.test-support';
@@ -115,7 +115,7 @@ it('continues with the ISBN read from the live camera and stops the camera', asy
         video: { facingMode: 'environment' },
         audio: false,
     });
-    expect(track.stop).toHaveBeenCalled();
+    await waitFor(() => expect(track.stop).toHaveBeenCalled());
 });
 
 it('keeps scanning with a hint when the camera sees a barcode that is not an ISBN', async () => {

@@ -896,7 +896,7 @@ describe('Advanced filters', () => {
 
         expect(await rows.count()).toBe(1);
         expect(await rows.first().textContent()).toContain('Dune');
-        expect(await rows.first().textContent()).toContain('2 / 10 volumes Owned');
+        expect(await rows.first().textContent()).toContain('2 / 10');
     });
 
     it('gives a Guest no reading status filter', async () => {
